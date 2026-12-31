@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1798725646380,
+      "tag": "0000_sour_loners",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798747204695,
+      "tag": "0001_add_message_phone",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798757705429,
+      "tag": "0002_wealthy_lady_mastermind",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,94 +1,130 @@
-import type { ReactElement } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import type { ReactElement } from "react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import type { About as AboutContent, Profile } from "@/content/types";
-import { Clock } from "../ui/clock";
+import { AboutPortraitCard } from "../about/portrait-card";
+import { ToolboxGrid } from "../about/toolbox-grid";
 import { Marquee } from "../ui/marquee";
 import { Reveal } from "../ui/reveal";
 import { Roll } from "../ui/roll";
-import { ScrollWords } from "./scroll-words";
 
 interface AboutProps {
   about: AboutContent;
-  profile: Pick<Profile, "currentlyExploring" | "timeZone" | "timeZoneLabel" | "location" | "coordinates">;
+  profile: Profile;
 }
 
-const tile = "relative overflow-hidden rounded-3xl p-7 transition-transform duration-500 ease-out-expo hover:-translate-y-1.5";
-
 export function About({ about, profile }: AboutProps): ReactElement {
-  const half = Math.ceil(about.toolbox.length / 2);
-  const rows = [about.toolbox.slice(0, half), about.toolbox.slice(half)];
-
   return (
-    <section id="about" className="shell py-20 md:py-32">
-      <div className="border-t border-line pt-6">
-        <h2 className="label text-muted">(03) A little about me</h2>
+    <section id="about">
+      {/* Scrolling headline ribbon, inspired by classic editorial about pages. */}
+      <div aria-hidden className="overflow-hidden bg-ink py-3 text-paper md:py-4">
+        <Marquee seconds={42}>
+          {["a", "b", "c"].map((copy) => (
+            <span
+              key={copy}
+              className="display flex items-center gap-8 pr-8 text-[clamp(2rem,4vw,3.75rem)] whitespace-nowrap italic"
+            >
+              About Nick
+              <span className="text-ember-soft not-italic">✳</span>
+              <span className="not-italic">A little context</span>
+              <span className="text-ember-soft not-italic">✳</span>
+            </span>
+          ))}
+        </Marquee>
       </div>
-      <ScrollWords text={about.lede} className="display mt-10 max-w-6xl text-[clamp(2.5rem,6vw,5.5rem)] leading-[1.02]" />
 
-      <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Reveal className="md:col-span-2 lg:col-span-1 lg:row-span-2">
-          <div className="flex h-full flex-col justify-between gap-8 pb-6 lg:py-2 lg:pr-8">
-            <div className="space-y-5 text-lg leading-relaxed text-muted">
+      <div className="shell pt-10 pb-20 md:pt-16 md:pb-32">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+          <div className="flex flex-col lg:col-span-7">
+            <p className="label mb-6 flex items-center gap-3 text-muted">
+              <span aria-hidden className="size-2 rounded-full bg-ember" />
+              (03) A little about me
+            </p>
+            <h1 className="display text-balance text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[1.02]">{about.lede}</h1>
+            <div className="mt-8 max-w-2xl space-y-5 text-lg leading-relaxed text-muted md:text-xl">
               {about.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <Link href="/contact" className="inline-flex items-center gap-2 self-start border-b border-current pb-1 font-medium">
-              <Roll>Let’s work together</Roll>
-              <ArrowUpRight size={18} aria-hidden />
-            </Link>
+            <div className="mt-10 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-12">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ember"
+              >
+                <Roll>Let’s work together</Roll>
+                <ArrowUpRight size={16} aria-hidden />
+              </Link>
+              <a
+                href={profile.cv}
+                download
+                className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-5 py-2.5 text-sm font-medium transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+              >
+                <Roll>Download CV</Roll>
+                <ArrowDown size={16} aria-hidden />
+              </a>
+            </div>
           </div>
-        </Reveal>
 
-        <Reveal delay={0.08}>
-          <div className={`${tile} group flex h-full min-h-56 flex-col justify-between bg-ember text-paper`}>
-            <div aria-hidden className="absolute -right-16 -bottom-16 size-56 transition-transform duration-700 ease-out-expo group-hover:scale-125">
-              <div className="spin-slow absolute inset-0 rounded-full border border-dashed border-paper/50">
-                <span className="absolute top-6 left-8 size-3 rounded-full bg-paper" />
+          <Reveal delay={0.08} className="lg:col-span-5">
+            <AboutPortraitCard profile={profile} />
+          </Reveal>
+        </div>
+
+        <Reveal className="mt-14 md:mt-20">
+          <section
+            aria-labelledby="about-toolbox"
+            className="relative overflow-hidden rounded-[2.5rem] bg-night p-7 text-paper md:p-12"
+          >
+            <div aria-hidden className="grid-paper pointer-events-none absolute inset-0 text-paper opacity-[0.05]" />
+            <div className="relative flex flex-wrap items-end justify-between gap-6 border-b border-paper/15 pb-6">
+              <div>
+                <p className="label text-ember-soft">(04) In the toolbox</p>
+                <h2 id="about-toolbox" className="display mt-3 text-[clamp(2rem,3.6vw,3rem)]">
+                  Tools I reach for.
+                </h2>
               </div>
-              <div className="absolute inset-10 rounded-full border border-paper/30" />
-              <div className="absolute inset-20 rounded-full bg-paper/20" />
+              <p className="max-w-xs text-sm leading-relaxed text-paper/70">
+                The languages, platforms and tools I reach for, grouped by where they fit. Open a group to see the
+                full kit.
+              </p>
             </div>
-            <p className="label opacity-80">Currently exploring</p>
-            <p className="display relative max-w-[14ch] text-4xl">{profile.currentlyExploring}</p>
-          </div>
+            <ToolboxGrid tools={about.toolbox} />
+          </section>
         </Reveal>
 
-        <Reveal delay={0.16}>
-          <div className={`${tile} flex h-full min-h-56 flex-col justify-between bg-night text-paper`}>
-            <p className="label flex items-center justify-between opacity-80">
-              Local time <span className="pulse-dot size-2 rounded-full bg-[#6fcf8f]" />
-            </p>
-            <p className="font-mono text-[clamp(2.5rem,4.4vw,3.75rem)] tracking-tighter">
-              <Clock timeZone={profile.timeZone} seconds />
-            </p>
-            <p className="label flex flex-wrap justify-between gap-2 opacity-70">
-              <span>{profile.location} · {profile.timeZoneLabel}</span>
-              <span>{profile.coordinates}</span>
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.2} className="md:col-span-2">
-          <div className={`${tile} marquee-pause border border-line bg-card !px-0`}>
-            <p className="label mb-6 px-7 text-muted">In the toolbox</p>
-            <div className="space-y-3 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-              {rows.map((row, index) => (
-                <Marquee key={row.join()} seconds={26} reverse={index === 1}>
-                  {["one", "two", "three"].map((copy) => (
-                    <span key={copy} className="flex" aria-hidden={copy !== "one"}>
-                      {row.map((tool) => (
-                        <span key={tool} className="mr-3 rounded-full border border-line bg-paper px-5 py-2.5 font-medium whitespace-nowrap shadow-[0_2px_0_var(--color-line)] transition-colors hover:bg-forest hover:text-paper">
-                          {tool}
-                        </span>
-                      ))}
-                    </span>
-                  ))}
-                </Marquee>
-              ))}
+        <Reveal className="mt-6 md:mt-8">
+          <section
+            aria-label="How I think about the work"
+            className="relative overflow-hidden rounded-[2.5rem] bg-forest px-7 py-12 text-paper md:px-12 md:py-16"
+          >
+            <div aria-hidden className="grid-paper pointer-events-none absolute inset-0 text-paper opacity-[0.07]" />
+            <div
+              aria-hidden
+              className="spin-slow pointer-events-none absolute -top-28 -right-28 size-80 rounded-full border border-dashed border-paper/25"
+            />
+            <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-8">
+                <p className="label text-forest-soft">How I think about the work</p>
+                <p className="display mt-5 max-w-4xl text-balance text-[clamp(2.5rem,5vw,4.5rem)]">{profile.slogan}</p>
+              </div>
+              <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-ember hover:text-paper"
+                >
+                  <Roll>Let’s talk</Roll>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+                <Link
+                  href="/work"
+                  className="inline-flex items-center gap-2 rounded-full border border-paper/30 px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:border-paper hover:bg-paper hover:text-ink"
+                >
+                  <Roll>See the work</Roll>
+                  <ArrowUpRight size={16} aria-hidden />
+                </Link>
+              </div>
             </div>
-          </div>
+          </section>
         </Reveal>
       </div>
     </section>

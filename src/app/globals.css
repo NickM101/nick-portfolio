@@ -7,7 +7,7 @@
   --color-ink: #211a14;
   --color-muted: #6b5d50;
   --color-line: #211a1426;
-  --color-ember: #b8431b;
+  --color-ember: #a83a14;
   --color-ember-soft: #f0a47c;
   --color-forest: #1f4d40;
   --color-forest-soft: #9cc7b0;
@@ -23,7 +23,7 @@
 }
 
 :root {
-  --intro: 1.15s;
+  --intro: 0.2s;
 }
 
 html[data-intro="skip"] {
@@ -71,7 +71,6 @@ html[data-intro="skip"] {
 @utility display {
   font-family: var(--font-display);
   font-weight: 560;
-  font-variation-settings: "SOFT" 30, "WONK" 1;
   letter-spacing: -0.035em;
   line-height: 0.95;
 }
@@ -86,10 +85,19 @@ html[data-intro="skip"] {
   background: var(--color-night);
   color: var(--color-paper);
   pointer-events: none;
-  animation: curtain 0.7s var(--ease-in-out-quart) 0.95s forwards;
+  animation: curtain 0.45s var(--ease-in-out-quart) 0.2s forwards;
 }
 html[data-intro="skip"] .intro {
   display: none;
+}
+/* Small screens skip the curtain entirely so content is never held back on mobile. */
+@media (max-width: 1023px) {
+  html {
+    --intro: 0s;
+  }
+  .intro {
+    display: none;
+  }
 }
 .intro-bar {
   transform-origin: left;
@@ -137,7 +145,11 @@ html[data-intro="skip"] .intro {
 
 /* ---------- Hero ---------- */
 .hero-wash {
-  transition: clip-path 0.8s var(--ease-in-out-quart);
+  opacity: 0;
+  /* Stay invisible while clipped closed, so hidden colour layers never affect contrast. */
+  transition:
+    clip-path 0.8s var(--ease-in-out-quart),
+    opacity 0s linear 0.8s;
 }
 .hero-wash[data-side="digital"] {
   clip-path: inset(0 100% 0 0);
@@ -147,9 +159,17 @@ html[data-intro="skip"] .intro {
 }
 .hero[data-active="digital"] .hero-wash[data-side="digital"] {
   clip-path: inset(0 50% 0 0);
+  opacity: 1;
+  transition:
+    clip-path 0.8s var(--ease-in-out-quart),
+    opacity 0s linear 0s;
 }
 .hero[data-active="systems"] .hero-wash[data-side="systems"] {
   clip-path: inset(0 0 0 50%);
+  opacity: 1;
+  transition:
+    clip-path 0.8s var(--ease-in-out-quart),
+    opacity 0s linear 0s;
 }
 
 .hero-side {
@@ -159,9 +179,10 @@ html[data-intro="skip"] .intro {
 .hero[data-active="systems"] .hero-side[data-side="systems"] {
   color: var(--color-paper);
 }
+/* The non-highlighted side stays fully legible on the uncovered half. */
 .hero[data-active="digital"] .hero-side[data-side="systems"],
 .hero[data-active="systems"] .hero-side[data-side="digital"] {
-  opacity: 0.4;
+  opacity: 1;
 }
 
 /* Header copies recolour in step with the hero washes so links stay legible on both halves. */
@@ -352,5 +373,21 @@ html[data-motion="off"] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* ---------- Print: resume page ---------- */
+@media print {
+  header:not(main header),
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  main {
+    padding-top: 0 !important;
   }
 }

@@ -14,7 +14,7 @@ export function Marquee({
   className = "",
 }: MarqueeProps): ReactElement {
   return (
-    <div className={`overflow-hidden [contain:inline-size] ${className}`}>
+    <div className={`w-full overflow-hidden [contain:inline-size] ${className}`}>
       <div
         className={`marquee flex w-max ${reverse ? "marquee-reverse" : ""}`}
         style={{ "--speed": `${seconds}s` } as CSSProperties}

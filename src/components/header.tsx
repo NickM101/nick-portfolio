@@ -36,7 +36,7 @@ function HeaderRow({ profile, open, onHome, onNavigate, onToggle, toggleRef, cop
         <span className={copy ? "text-paper" : open ? "text-ember-soft" : "text-ember"}>.</span>
       </Link>
 
-      <p className="label hidden opacity-75 md:block">
+      <p className="label hidden text-muted md:block">
         Kenya · <Clock timeZone={profile.timeZone} /> {profile.timeZoneLabel}
       </p>
 
@@ -143,29 +143,33 @@ export function Header({ nav, profile }: HeaderProps): ReactElement {
         transition={{ duration: 0.45, ease: EASE_OUT }}
         onFocusCapture={() => setHidden(false)}
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-          open ? "text-paper" : scrolled ? "bg-paper/85 backdrop-blur-md" : ""
+          open ? "text-paper" : scrolled ? "bg-paper/85 text-ink backdrop-blur-md" : "text-ink"
         }`}
       >
         <HeaderRow profile={profile} open={open} onHome={onHome} onNavigate={close} onToggle={toggle} toggleRef={toggleRef} />
-        {/* Light copies clipped in step with each hero colour wash, like the name in the hero. */}
-        <div
-          aria-hidden
-          inert
-          data-header-copy
-          data-side="digital"
-          className="header-copy pointer-events-none absolute inset-0 text-paper"
-        >
-          <HeaderRow profile={profile} open={open} onHome={onHome} onNavigate={close} onToggle={toggle} copy />
-        </div>
-        <div
-          aria-hidden
-          inert
-          data-header-copy
-          data-side="systems"
-          className="header-copy pointer-events-none absolute inset-0 text-paper"
-        >
-          <HeaderRow profile={profile} open={open} onHome={onHome} onNavigate={close} onToggle={toggle} copy />
-        </div>
+        {/* Light copies clipped in step with each hero colour wash, like the name in the hero. Only the homepage has a hero. */}
+        {pathname === "/" ? (
+          <>
+            <div
+              aria-hidden
+              inert
+              data-header-copy
+              data-side="digital"
+              className="header-copy pointer-events-none absolute inset-0 text-paper"
+            >
+              <HeaderRow profile={profile} open={open} onHome={onHome} onNavigate={close} onToggle={toggle} copy />
+            </div>
+            <div
+              aria-hidden
+              inert
+              data-header-copy
+              data-side="systems"
+              className="header-copy pointer-events-none absolute inset-0 text-paper"
+            >
+              <HeaderRow profile={profile} open={open} onHome={onHome} onNavigate={close} onToggle={toggle} copy />
+            </div>
+          </>
+        ) : null}
       </motion.header>
 
       <AnimatePresence>
@@ -196,7 +200,7 @@ export function Header({ nav, profile }: HeaderProps): ReactElement {
                         className="group relative block py-3"
                       >
                         <span className="shell flex items-baseline gap-5 transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0">
-                          <span className={`label ${active ? "text-ember-soft" : "text-paper/50"}`}>{pad(index)}</span>
+                          <span className={`label ${active ? "text-ember-soft" : "text-paper/70"}`}>{pad(index)}</span>
                           <span className="display text-[clamp(2.5rem,7.5vh,5rem)]">{item.label}</span>
                         </span>
                         <span
@@ -205,7 +209,7 @@ export function Header({ nav, profile }: HeaderProps): ReactElement {
                         >
                           <Marquee seconds={18}>
                             {["a", "b", "c", "d", "e"].map((copy) => (
-                              <span key={copy} className="display flex items-center gap-8 pr-8 text-[clamp(2.5rem,7.5vh,5rem)] italic">
+                              <span key={copy} className="display flex items-center gap-8 pr-8 text-[clamp(2.5rem,7.5vh,5rem)] leading-[1.1] italic">
                                 {item.label}
                                 <span className="text-[0.5em] not-italic">✳</span>
                               </span>

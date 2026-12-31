@@ -7,6 +7,7 @@ import { motion, useInView } from "motion/react";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { EASE_OUT } from "@/lib/motion";
 import type { Project, SceneLinks } from "@/content/types";
+import { AskStudio } from "./ask-studio";
 import {
   DESKTOP_SPOTS,
   DESKTOP_SPOT_ORDER,
@@ -33,7 +34,6 @@ function box(left: string, top: string, width: string, height: string, clipPath?
 const DESKTOP_REGIONS = {
   monitor1: box("8.6719%", "49.4595%", "8.1641%", "19.1892%", MONITOR_1_CLIP),
   monitor2: box("17.6562%", "49.0541%", "7.5781%", "16.2162%", MONITOR_2_CLIP),
-  printer: box("50.1953%", "64.1892%", "5.6641%", "6.7568%"),
   scope: box("73.5938%", "63.1081%", "3.3984%", "6.6216%", SCOPE_CLIP),
   smoke: box("83.0078%", "46.6216%", "3.125%", "16.0811%"),
 } as const;
@@ -41,7 +41,6 @@ const DESKTOP_REGIONS = {
 const MOBILE_REGIONS = {
   monitor1: box("9.8611%", "48.0556%", "14.5139%", "19.7222%", MONITOR_1_CLIP),
   monitor2: box("25.8333%", "47.6389%", "13.4722%", "16.6667%", MONITOR_2_CLIP),
-  printer: box("83.6806%", "63.1944%", "10.0694%", "6.9444%"),
 } as const;
 
 /* ---------- Code typing on the first monitor (scrolls under a soft mask) ---------- */
@@ -133,27 +132,6 @@ function MonitorTwo(): ReactElement {
   );
 }
 
-/** 3D printer: the nozzle glow travels across the print bed and back. */
-function Printer({ id }: { id: string }): ReactElement {
-  const glow = `${id}-nozzle-glow`;
-  return (
-    <svg viewBox="1285 475 145 50" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id={glow}>
-          <stop offset="0" stopColor="#e6dccf" stopOpacity="0.95" />
-          <stop offset="0.22" stopColor="#e6dccf" stopOpacity="0.65" />
-          <stop offset="0.5" stopColor="#e6dccf" stopOpacity="0.18" />
-          <stop offset="1" stopColor="#e6dccf" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <g className={s.printerMove}>
-        <circle cx="1345" cy="504" r="14" fill={`url(#${glow})`} />
-        <circle cx="1345" cy="504" r="2.6" fill="#e6dccf" />
-      </g>
-    </svg>
-  );
-}
-
 /** Oscilloscope: blank screen patch plus a glowing trace that slides across. */
 function Scope(): ReactElement {
   return (
@@ -237,10 +215,14 @@ function SceneCard({
   id,
   scene,
   projects,
+  firstName,
+  email,
 }: {
   id: HotspotId;
   scene: SceneLinks;
   projects: readonly Project[];
+  firstName: string;
+  email: string;
 }): ReactElement {
   switch (id) {
     case "work":
@@ -317,7 +299,11 @@ function SceneCard({
           <p className={cardKicker}>Notes</p>
           <h3 className={cardTitle}>Writing</h3>
           <p className={cardBody}>Field notes on engineering, applied AI and hardware.</p>
-          <Link href="/writing" className={cardAction}>
+          <AskStudio firstName={firstName} email={email} />
+          <Link
+            href="/writing"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ember hover:decoration-ember"
+          >
             Read the writing <ArrowUpRight size={14} aria-hidden />
           </Link>
         </>
@@ -339,19 +325,21 @@ function SceneCard({
 interface FooterSceneProps {
   scene: SceneLinks;
   projects: readonly Project[];
+  firstName: string;
+  email: string;
 }
 
 /**
  * Full-bleed interactive studio illustration that signs off the footer.
  * Rises into view once, then the whole room comes alive at once on a shared 12s
- * loop (code, printer, scope, smoke, breathing lamps). Objects in the sketch are
+ * loop (code, scope, smoke, breathing lamps). Objects in the sketch are
  * real buttons: the lamp toggles its light, the others open small cards with a
  * project summary or a link. The loop freezes while offscreen and the overlays
  * turn into a static poster frame when motion is off.
  * The observed figure stays unclipped: an initial clip-path on it would make it
  * invisible to IntersectionObserver and the reveal would never trigger.
  */
-export function FooterScene({ scene, projects }: FooterSceneProps): ReactElement {
+export function FooterScene({ scene, projects, firstName, email }: FooterSceneProps): ReactElement {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { amount: 0.1 });
   const live = inView ? "true" : "false";
@@ -450,7 +438,7 @@ export function FooterScene({ scene, projects }: FooterSceneProps): ReactElement
           {/* Desktop: full panorama with all four animated overlays. */}
           <div className={`${s.art} ${s.desktop}`} data-live={live} data-lamp={lampOn ? "on" : "off"}>
             <Image
-              src="/images/footer-studio.png"
+              src="/images/footer-studio.webp"
               alt={ALT}
               width={2560}
               height={740}
@@ -465,9 +453,6 @@ export function FooterScene({ scene, projects }: FooterSceneProps): ReactElement
               </div>
               <div className={s.region} data-kind="monitors" style={DESKTOP_REGIONS.monitor2}>
                 <MonitorTwo />
-              </div>
-              <div className={s.region} data-kind="printer" style={DESKTOP_REGIONS.printer}>
-                <Printer id="fs-d" />
               </div>
               <div className={s.region} data-kind="scope" style={DESKTOP_REGIONS.scope}>
                 <Scope />
@@ -487,16 +472,16 @@ export function FooterScene({ scene, projects }: FooterSceneProps): ReactElement
                 onToggle={toggleHotspot}
                 onDismiss={dismissPopover}
               >
-                <SceneCard id={id} scene={scene} projects={projects} />
+                <SceneCard id={id} scene={scene} projects={projects} firstName={firstName} email={email} />
               </Hotspot>
             ))}
             {lampHotspot}
           </div>
 
-          {/* Mobile / tablet: 2:1 crop of the workstation; monitor + printer overlays. */}
+          {/* Mobile / tablet: 2:1 crop of the workstation; monitor overlays. */}
           <div className={`${s.art} ${s.mobile}`} data-live={live} data-lamp={lampOn ? "on" : "off"}>
             <Image
-              src="/images/footer-studio-mobile.png"
+              src="/images/footer-studio-mobile.webp"
               alt={ALT}
               width={1440}
               height={720}
@@ -512,9 +497,6 @@ export function FooterScene({ scene, projects }: FooterSceneProps): ReactElement
               <div className={s.region} data-kind="monitors" style={MOBILE_REGIONS.monitor2}>
                 <MonitorTwo />
               </div>
-              <div className={s.region} data-kind="printer" style={MOBILE_REGIONS.printer}>
-                <Printer id="fs-m" />
-              </div>
             </div>
             {MOBILE_SPOT_ORDER.map((id, index) => (
               <Hotspot
@@ -527,7 +509,7 @@ export function FooterScene({ scene, projects }: FooterSceneProps): ReactElement
                 onToggle={toggleHotspot}
                 onDismiss={dismissPopover}
               >
-                <SceneCard id={id} scene={scene} projects={projects} />
+                <SceneCard id={id} scene={scene} projects={projects} firstName={firstName} email={email} />
               </Hotspot>
             ))}
             {lampHotspot}

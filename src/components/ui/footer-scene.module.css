@@ -176,16 +176,13 @@
   );
 }
 
-/* Idle: the lamps breathe slowly. Lit: steady, brighter, wider spill. */
+/* Idle: the lamps breathe slowly. Lit: the workstation lamp adds a brighter
+   layer while both keep the same soft shape as the desk lamp by the monitors. */
 .ambient {
   opacity: 0.32;
 }
 html:not([data-motion="off"]) .ambient {
   animation: breathe 9s ease-in-out var(--fs-start) infinite;
-}
-.art[data-lamp="on"] .ambient {
-  animation: none;
-  opacity: 0.55;
 }
 .lit {
   opacity: 0;
@@ -195,7 +192,7 @@ html:not([data-motion="off"]) .ambient {
   opacity: 1;
 }
 /* The clickable lamp is the workbench one, so only its halo and spill brighten;
-   the desk lamp by the monitors just keeps breathing through the ambient layer. */
+   the desk lamp by the monitors keeps breathing through the ambient layer. */
 .lit .hA,
 .lit .sA {
   display: none;
@@ -203,22 +200,22 @@ html:not([data-motion="off"]) .ambient {
 .lit .halo {
   background: radial-gradient(
     closest-side,
-    rgba(255, 238, 200, 0.95),
-    rgba(255, 214, 148, 0.5) 45%,
-    rgba(255, 190, 110, 0) 80%
+    rgba(255, 228, 180, 0.72),
+    rgba(255, 204, 128, 0.24) 45%,
+    rgba(255, 190, 110, 0) 78%
   );
 }
 .lit .hB {
-  width: calc(var(--halo-b-w) * 1.9);
-  height: calc(var(--halo-b-h) * 1.9);
+  width: calc(var(--halo-b-w) * 1.06);
+  height: calc(var(--halo-b-h) * 1.06);
 }
 .lit .sB {
-  width: calc(var(--spill-b-w) * 1.45);
-  height: calc(var(--spill-b-h) * 1.35);
+  width: calc(var(--spill-b-w) * 1.06);
+  height: calc(var(--spill-b-h) * 1.06);
   background: radial-gradient(
     closest-side,
-    rgba(255, 216, 152, 0.88),
-    rgba(255, 198, 122, 0.3) 50%,
+    rgba(255, 216, 152, 0.42),
+    rgba(255, 198, 122, 0.12) 52%,
     rgba(255, 190, 110, 0) 82%
   );
 }
@@ -360,9 +357,6 @@ html:not([data-motion="off"]) .l3 {
 html:not([data-motion="off"]) .cursor {
   animation: cursor 1.2s linear var(--fs-start) infinite;
 }
-html:not([data-motion="off"]) .printerMove {
-  animation: printerMove var(--fs-loop) ease-in-out var(--fs-start) infinite;
-}
 /* 36 user units is exactly one waveform period, so the trace scrolls seamlessly. */
 html:not([data-motion="off"]) .wave {
   animation: wave 3.6s linear var(--fs-start) infinite;
@@ -423,17 +417,6 @@ html[data-motion="off"] .region[data-kind="smoke"] {
   50%, 100% { opacity: 0; }
 }
 
-/* Two smooth passes across the print bed with short dwells at each end. */
-@keyframes printerMove {
-  0%, 6% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
-  20% { transform: translate(55px, 1px); animation-timing-function: linear; }
-  24% { transform: translate(55px, 1px); animation-timing-function: ease-in-out; }
-  40% { transform: translate(0, 0); animation-timing-function: linear; }
-  44% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
-  58% { transform: translate(55px, 1px); animation-timing-function: linear; }
-  62% { transform: translate(55px, 1px); animation-timing-function: ease-in-out; }
-  78%, 100% { transform: translate(0, 0); }
-}
 @keyframes wave {
   0% { transform: translateX(0); }
   100% { transform: translateX(-36px); }

@@ -26,7 +26,7 @@ export interface HotspotSpot {
   readonly marker: { readonly x: number; readonly y: number };
 }
 
-/* Geometry measured against public/images/footer-studio.png (2560x740). */
+/* Geometry measured against public/images/footer-studio.webp (2560x740). */
 export const DESKTOP_SPOTS: Record<HotspotId, HotspotSpot> = {
   work: { label: "Work", rect: { left: 8.55, top: 48.5, width: 16.8, height: 20.8 }, marker: { x: 12.7, y: 48.4 } },
   music: { label: "Playlist", rect: { left: 48.8, top: 14.8, width: 2.8, height: 10.4 }, marker: { x: 50.0, y: 17.6 } },
@@ -36,7 +36,7 @@ export const DESKTOP_SPOTS: Record<HotspotId, HotspotSpot> = {
   expertise: { label: "Expertise", rect: { left: 76.1, top: 33.7, width: 14.9, height: 30.5 }, marker: { x: 77.4, y: 35.2 } },
 };
 
-/* Geometry measured against public/images/footer-studio-mobile.png (1440x720).
+/* Geometry measured against public/images/footer-studio-mobile.webp (1440x720).
    No oscilloscope in this crop. Small objects keep a comfortable touch rect. */
 export const MOBILE_SPOTS: Record<MobileHotspotId, HotspotSpot> = {
   work: { label: "Work", rect: { left: 9.5, top: 46.6, width: 29.9, height: 21.8 }, marker: { x: 10.9, y: 47.4 } },

@@ -12,7 +12,7 @@ export default async function WritingPage(): Promise<ReactElement> {
   const { articles } = await getSiteContent();
 
   return (
-    <div className="pt-18 md:pt-20">
+    <div className="bg-paper-deep pt-18 md:pt-20">
       <Writing articles={articles} />
     </div>
   );

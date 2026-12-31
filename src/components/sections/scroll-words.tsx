@@ -10,7 +10,8 @@ interface WordProps {
 }
 
 function Word({ word, progress, range }: WordProps): ReactElement {
-  const opacity = useTransform(progress, range, [0.18, 1]);
+  // Never drop below 0.5: the display type stays above the 3:1 large-text contrast floor.
+  const opacity = useTransform(progress, range, [0.5, 1]);
   return (
     <motion.span aria-hidden style={{ opacity }} className="scroll-word">
       {word}{" "}

@@ -3,13 +3,13 @@ import type { ReactElement } from "react";
 import { Fraunces, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { BootScript } from "@/components/boot-script";
 import { Providers } from "@/components/providers";
+import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   style: ["normal", "italic"],
-  axes: ["SOFT", "WONK", "opsz"],
 });
 
 const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
@@ -20,12 +20,32 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+const siteTitle = "Nick Munene — Engineer, builder, systems thinker";
+const siteDescription = "Nick Munene — software engineering, applied AI and connected systems.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Nick Munene — Engineer, builder, systems thinker",
+    default: siteTitle,
     template: "%s — Nick Munene",
   },
-  description: "Nick Munene — software engineering, applied AI and connected systems.",
+  description: siteDescription,
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Nick Munene",
+    locale: "en_KE",
+    url: "/",
+    title: siteTitle,
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#f3ebdd" };

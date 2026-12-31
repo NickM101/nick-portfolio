@@ -35,10 +35,18 @@ export default async function WorkPage({
 
   return (
     <div className="bg-paper-deep pt-18">
-      <section id="work" className="py-20 md:py-32">
+      <section id="work" className="pt-4 pb-20 md:pt-8 md:pb-32">
         <div className="shell">
-          <SectionHeading index="02" label="Selected work" title="Proof over" accent="promises.">
-            These cards are placeholders while real projects and outcomes are being added.
+          <SectionHeading
+            index="02"
+            label="Selected work"
+            title="Proof over"
+            accent="promises."
+            accentItalic={false}
+            divider={false}
+          >
+            Case studies across software, applied AI and connected systems — the problem, the approach and what
+            changed.
           </SectionHeading>
           <Suspense fallback={<WorkSkeleton />}>
             <WorkList searchParams={searchParams} projects={projects} groups={groups} articles={articles} />

@@ -8,19 +8,19 @@ import { Roll } from "../ui/roll";
 import { SectionHeading } from "../ui/section-heading";
 import { ProjectArt } from "../work/project-art";
 
-/** A compact proof strip on the homepage; the full case-study view lives on /work. */
+/** A compact proof strip on the homepage; each card links to its case study. */
 export function SelectedWork({ projects }: { projects: readonly Project[] }): ReactElement {
   return (
     <section className="bg-paper-deep py-20 md:py-28">
       <div className="shell">
-        <SectionHeading index="02" label="Selected work" title="Proof over" accent="promises.">
+        <SectionHeading index="02" label="Selected work" title="Proof over" accent="promises." accentItalic={false}>
           A few systems I’ve been shaping across software, AI and connected hardware.
         </SectionHeading>
         <div className="grid gap-4 md:grid-cols-3">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.08} className="h-full">
               <Link
-                href={`/work?focus=${project.group}`}
+                href={`/work/${project.slug}`}
                 className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-[inset_0_0_0_1px_var(--color-line)]"
               >
                 <div className="aspect-[16/10]">
@@ -36,7 +36,7 @@ export function SelectedWork({ projects }: { projects: readonly Project[] }): Re
                   <h3 className="display text-3xl">{project.title}</h3>
                   <p className="leading-relaxed text-muted">{project.summary}</p>
                   <span className="mt-auto inline-flex items-center gap-2 pt-4 font-medium">
-                    Explore {project.group === "digital" ? "digital" : "systems"} work
+                    View case study
                     <span className="grid size-9 place-items-center rounded-full bg-ink text-paper transition-transform duration-500 ease-out-expo group-hover:rotate-45">
                       <ArrowUpRight size={16} aria-hidden />
                     </span>

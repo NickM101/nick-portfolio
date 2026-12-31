@@ -50,7 +50,7 @@ const Side = memo(function Side({ group, index, active, onHover, onToggle }: Sid
       }`}
     >
       <div className={`enter-fade flex flex-col ${left ? "items-start" : "items-start lg:items-end"}`} style={delay(0.45)}>
-        <p className="label mb-4 opacity-75">
+        <p className="label mb-4">
           ({pad(index)}) {group.title}
         </p>
         <button
@@ -73,7 +73,7 @@ const Side = memo(function Side({ group, index, active, onHover, onToggle }: Sid
             group.heroTitle
           )}
         </button>
-        <p className="mt-5 max-w-xs text-lg leading-snug opacity-85">{group.summary}</p>
+        <p className="mt-5 max-w-xs text-lg leading-snug">{group.summary}</p>
         <ul className={`mt-5 flex flex-wrap gap-2 ${left ? "" : "lg:justify-end"}`}>
           {group.disciplines.map((discipline) => (
             <li key={discipline.id} className="rounded-full border border-current/30 px-3 py-1 text-sm">
@@ -193,7 +193,9 @@ export function Hero({ profile, groups }: HeroProps): ReactElement {
                       alt={profile.portrait.alt}
                       fill
                       preload
-                      sizes="(min-width: 1024px) 25rem, 23rem"
+                      fetchPriority="high"
+                      quality={72}
+                      sizes="(min-width: 1024px) 24rem, (min-width: 640px) 20rem, 78vw"
                       className="object-cover object-[50%_20%] saturate-[0.9] sepia-[0.12]"
                     />
                     {/* Persona layers sit in the same spot and wipe in behind the colour wash. */}
@@ -206,8 +208,10 @@ export function Hero({ profile, groups }: HeroProps): ReactElement {
                           src={group.portrait.src}
                           alt=""
                           fill
-                          loading="eager"
-                          sizes="(min-width: 1024px) 25rem, 23rem"
+                          loading="lazy"
+                          fetchPriority="low"
+                          quality={70}
+                          sizes="(min-width: 1024px) 24rem, (min-width: 640px) 20rem, 78vw"
                           className="hero-persona object-cover object-[50%_20%] saturate-[0.9] sepia-[0.12]"
                         />
                       ) : null,

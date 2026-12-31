@@ -1,8 +1,9 @@
 import type { ReactElement } from "react";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Mail } from "lucide-react";
 import type { Profile } from "@/content/types";
-import { Magnetic } from "../ui/magnetic";
 import { Reveal } from "../ui/reveal";
+import { SocialIcon } from "../ui/social-icon";
 import { CopyEmail } from "./copy-email";
 
 interface ContactProps {
@@ -11,32 +12,73 @@ interface ContactProps {
 }
 
 export function Contact({ profile, message }: ContactProps): ReactElement {
+  const whatsappNumber = profile.whatsapp.replace(/\D/g, "");
+
   return (
     <section id="contact" className="rounded-t-[2.5rem] bg-night text-paper">
-      <div className="shell pt-20 pb-16 md:pt-32">
-        <Reveal>
-          <p className="label text-ember-soft">(05) Have a good problem?</p>
-          <div className="mt-8 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-            <h2 className="display text-[clamp(3.25rem,9.5vw,9rem)]">
-              Let’s make
-              <br />
-              <em className="font-normal text-ember-soft">something useful.</em>
+      <div className="shell pt-10 pb-10 md:pt-12 md:pb-12">
+        <Reveal className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-start lg:gap-12">
+          <div>
+            <p className="label flex items-center gap-2.5 text-ember-soft">
+              <span aria-hidden className="pulse-dot size-2 shrink-0 rounded-full bg-[#6fcf8f]" />
+              (05) Let’s talk
+            </p>
+            <h2 className="display mt-5 max-w-xl text-[clamp(2.25rem,4.5vw,4rem)]">
+              Good work starts with <em className="font-normal text-ember-soft">a conversation.</em>
             </h2>
-            <Magnetic strength={0.4} className="shrink-0">
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-paper/70">{message}</p>
+            <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+              <div>
+                <dt className="label text-paper/45">Open to</dt>
+                <dd className="mt-1.5 text-paper/80">Roles, collaborations &amp; consulting</dd>
+              </div>
+              <div>
+                <dt className="label text-paper/45">Based in</dt>
+                <dd className="mt-1.5 text-paper/80">{profile.location}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="rounded-3xl border border-paper/12 bg-paper/[0.05] p-6 md:p-7">
+            <p className="label text-paper/50">Start here</p>
+            <Link
+              href="/contact"
+              className="group mt-4 flex items-center justify-between gap-4 rounded-2xl bg-ember px-5 py-4 text-lg font-medium text-paper transition-colors duration-300 hover:bg-paper hover:text-ink"
+            >
+              <span>Start a conversation</span>
+              <ArrowUpRight
+                size={22}
+                aria-hidden
+                className="shrink-0 transition-transform duration-500 ease-out-expo group-hover:rotate-45"
+              />
+            </Link>
+
+            <div className="mt-5 border-t border-paper/10 pt-5">
+              <p className="label text-paper/45">Or reach out directly</p>
+              <div className="mt-3">
+                <CopyEmail email={profile.email} />
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2">
               <a
                 href={`mailto:${profile.email}`}
-                className="group grid size-40 place-content-center justify-items-center gap-2 rounded-full bg-ember text-center font-medium transition-colors duration-300 hover:bg-paper hover:text-ink md:size-48"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-paper/20 px-4 text-sm font-medium text-paper/85 transition-colors duration-300 hover:border-paper/60 hover:bg-paper hover:text-ink"
               >
-                <ArrowUpRight size={32} aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:rotate-45" />
-                <span className="max-w-24 leading-tight">Start a conversation</span>
+                <Mail size={15} aria-hidden className="shrink-0" />
+                Send an email
               </a>
-            </Magnetic>
-          </div>
-          <div className="mt-14 flex flex-col gap-8 border-t border-paper/15 pt-8 md:flex-row md:items-center md:justify-between">
-            <p className="max-w-sm text-lg text-paper/70">{message}</p>
-            <div>
-              <CopyEmail email={profile.email} />
-              {profile.emailIsPlaceholder ? <p className="label mt-3 pl-5 text-paper/50">Placeholder email</p> : null}
+              {whatsappNumber ? (
+                <a
+                  href={`https://wa.me/${whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-paper/20 px-4 text-sm font-medium text-paper/85 transition-colors duration-300 hover:border-paper/60 hover:bg-paper hover:text-ink"
+                >
+                  <SocialIcon label="WhatsApp" size={15} />
+                  WhatsApp
+                </a>
+              ) : null}
             </div>
           </div>
         </Reveal>

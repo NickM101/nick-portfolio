@@ -1,0 +1,367 @@
+.prose {
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--color-ink);
+  scroll-margin-top: 6rem;
+  text-wrap: balance;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-variation-settings: "SOFT" 30, "WONK" 1;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.prose h1 {
+  margin: 3rem 0 1.25rem;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.prose h2 {
+  margin: 3.25rem 0 1.15rem;
+  font-size: clamp(2rem, 4vw, 2.85rem);
+}
+
+.prose h3 {
+  margin: 2.5rem 0 0.9rem;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+
+.prose h4 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.prose p {
+  margin: 1.35rem 0;
+}
+
+.prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.prose em {
+  font-style: italic;
+}
+
+.prose a {
+  color: var(--color-ember);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+}
+
+.prose a:hover {
+  color: var(--color-ink);
+}
+
+.prose ul,
+.prose ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 1.35rem 0;
+  padding-left: 1.4rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  padding-left: 0.35rem;
+}
+
+.prose li::marker {
+  color: var(--color-ember);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin: 0.55rem 0 0;
+}
+
+.prose blockquote {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border-left: 3px solid var(--color-ember);
+  border-radius: 0 1rem 1rem 0;
+  background: var(--color-card);
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+
+.prose blockquote p {
+  margin: 0.5rem 0;
+}
+
+.prose blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose code {
+  padding: 0.15em 0.4em;
+  border-radius: 0.35rem;
+  background: var(--color-paper-deep);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.prose pre {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  border-radius: 1.25rem;
+  background: var(--color-night);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  tab-size: 2;
+  box-shadow: inset 0 0 0 1px rgb(243 235 221 / 0.08);
+}
+
+.prose pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 3rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2rem 0;
+  border-radius: 1.25rem;
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.prose .tableWrap {
+  margin: 2rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-card);
+}
+
+.prose .tableWrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.prose .tableWrap thead {
+  background: var(--color-paper-deep);
+}
+
+.prose .tableWrap th {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.prose .tableWrap th,
+.prose .tableWrap td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+
+.prose .tableWrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose input[type="checkbox"] {
+  margin-right: 0.5rem;
+  accent-color: var(--color-ember);
+}
+
+.prose :global(.contains-task-list) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose :global(.task-list-item) {
+  padding-left: 0;
+}
+
+.prose :global(.footnotes) {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.prose :global(.footnotes) ol {
+  margin: 0.75rem 0 0;
+}
+
+/* highlight.js tokens, tuned for the dark code surface in the palette. */
+.prose :global(.hljs-comment),
+.prose :global(.hljs-quote) {
+  color: #9a8c7e;
+  font-style: italic;
+}
+
+.prose :global(.hljs-keyword),
+.prose :global(.hljs-selector-tag),
+.prose :global(.hljs-literal),
+.prose :global(.hljs-doctag) {
+  color: var(--color-ember-soft);
+}
+
+.prose :global(.hljs-string),
+.prose :global(.hljs-regexp),
+.prose :global(.hljs-addition),
+.prose :global(.hljs-attribute) {
+  color: var(--color-forest-soft);
+}
+
+.prose :global(.hljs-number),
+.prose :global(.hljs-symbol),
+.prose :global(.hljs-bullet),
+.prose :global(.hljs-meta),
+.prose :global(.hljs-tag) {
+  color: #e4b86b;
+}
+
+.prose :global(.hljs-title),
+.prose :global(.hljs-section),
+.prose :global(.hljs-name) {
+  color: #f3d9a4;
+}
+
+.prose :global(.hljs-type),
+.prose :global(.hljs-built_in),
+.prose :global(.hljs-class .hljs-title),
+.prose :global(.hljs-params) {
+  color: #d8c7b2;
+}
+
+.prose :global(.hljs-attr),
+.prose :global(.hljs-variable),
+.prose :global(.hljs-template-variable),
+.prose :global(.hljs-property) {
+  color: #f0c9a8;
+}
+
+.prose :global(.hljs-deletion) {
+  color: #f08a7a;
+}
+
+.prose :global(.hljs-emphasis) {
+  font-style: italic;
+}
+
+.prose :global(.hljs-strong) {
+  font-weight: 600;
+}
+
+
+/* Book-style two-column reading layout for long-form articles. */
+@media (min-width: 768px) {
+  .book {
+    column-count: 2;
+    column-gap: clamp(2.5rem, 4.5vw, 5rem);
+    column-rule: 1px solid var(--color-line);
+    font-size: 1.075rem;
+    line-height: 1.85;
+  }
+
+  .book h2 {
+    break-before: column;
+    margin-top: 0;
+  }
+
+  .book h2:first-child {
+    break-before: auto;
+  }
+
+  .book h1,
+  .book h2,
+  .book h3,
+  .book h4 {
+    break-after: avoid-column;
+  }
+
+  .book p,
+  .book li,
+  .book blockquote {
+    orphans: 2;
+    widows: 2;
+  }
+
+  .book pre,
+  .book .tableWrap,
+  .book img,
+  .book hr,
+  .book blockquote {
+    column-span: all;
+  }
+
+  .book pre,
+  .book .tableWrap,
+  .book img {
+    break-inside: avoid;
+  }
+
+  .book blockquote {
+    max-width: 56rem;
+  }
+}

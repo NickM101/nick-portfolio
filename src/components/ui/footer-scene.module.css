@@ -1,0 +1,446 @@
+/* Footer studio scene: illustration with SVG micro-animations traced over it.
+   Every overlay runs at once across one shared 12s loop (--fs-loop), fading in
+   together, living, then fading out to let the sketch rest before repeating.
+   Animation is gated on html[data-motion] (set before paint by the boot script)
+   and paused while the footer is offscreen via [data-live]. */
+
+.art {
+  --fs-loop: 12s;
+  --fs-start: 0s;
+  position: relative;
+  display: block;
+  width: 100%;
+  line-height: 0;
+  overflow: hidden;
+  background: #1d1712;
+  isolation: isolate;
+}
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  margin: 0;
+  border: 0;
+}
+.overlays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.region {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  opacity: 0;
+  box-sizing: border-box;
+}
+.region svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.codeLine {
+  fill: none;
+  stroke: #e6dccf;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-opacity: 0.62;
+}
+.cursor {
+  fill: none;
+  stroke: #e6dccf;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+/* Lamp and hit-area geometry, in percentages of each source image. */
+.desktop {
+  --lamp-a-x: 11.72%;
+  --lamp-a-y: 38.5%;
+  --lamp-b-x: 39.65%;
+  --lamp-b-y: 49.9%;
+  --halo-a-w: 12%;
+  --halo-a-h: 40%;
+  --halo-b-w: 7%;
+  --halo-b-h: 27%;
+  --spill-a-dx: 4.2%;
+  --spill-a-dy: 19%;
+  --spill-a-w: 30%;
+  --spill-a-h: 52%;
+  --spill-b-dx: 2.1%;
+  --spill-b-dy: 11.5%;
+  --spill-b-w: 15%;
+  --spill-b-h: 36%;
+  --lamp-hit-x: 37.6%;
+  --lamp-hit-y: 42.5%;
+  --lamp-hit-w: 4.2%;
+  --lamp-hit-h: 14%;
+  --lamp-marker-mx: 49%;
+  --lamp-marker-my: 36%;
+}
+.mobile {
+  display: none;
+  --lamp-a-x: 16.1%;
+  --lamp-a-y: 38.6%;
+  --lamp-b-x: 65.1%;
+  --lamp-b-y: 44.7%;
+  --halo-a-w: 11%;
+  --halo-a-h: 36%;
+  --halo-b-w: 9%;
+  --halo-b-h: 28%;
+  --spill-a-dx: 6.8%;
+  --spill-a-dy: 21%;
+  --spill-a-w: 38%;
+  --spill-a-h: 52%;
+  --spill-b-dx: 1.5%;
+  --spill-b-dy: 9.5%;
+  --spill-b-w: 22%;
+  --spill-b-h: 40%;
+  --lamp-hit-x: 59.45%;
+  --lamp-hit-y: 33.1%;
+  --lamp-hit-w: 11.3%;
+  --lamp-hit-h: 22.6%;
+  --lamp-marker-mx: 50%;
+  --lamp-marker-my: 39%;
+}
+@media (max-width: 1023px) {
+  .desktop {
+    display: none;
+  }
+  .mobile {
+    display: block;
+  }
+}
+
+/* ---------- Lighting: ambient lamp glow + click-to-light ---------- */
+.lighting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+}
+.lampA {
+  left: var(--lamp-a-x);
+  top: var(--lamp-a-y);
+}
+.lampB {
+  left: var(--lamp-b-x);
+  top: var(--lamp-b-y);
+}
+.hA {
+  width: var(--halo-a-w);
+  height: var(--halo-a-h);
+}
+.hB {
+  width: var(--halo-b-w);
+  height: var(--halo-b-h);
+}
+.halo {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 174, 0.8),
+    rgba(255, 204, 128, 0.3) 42%,
+    rgba(255, 190, 110, 0) 76%
+  );
+}
+.sA {
+  left: calc(var(--lamp-a-x) + var(--spill-a-dx));
+  top: calc(var(--lamp-a-y) + var(--spill-a-dy));
+  width: var(--spill-a-w);
+  height: var(--spill-a-h);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 212, 148, 0.5),
+    rgba(255, 196, 120, 0.16) 52%,
+    rgba(255, 190, 110, 0) 82%
+  );
+}
+.sB {
+  left: calc(var(--lamp-b-x) + var(--spill-b-dx));
+  top: calc(var(--lamp-b-y) + var(--spill-b-dy));
+  width: var(--spill-b-w);
+  height: var(--spill-b-h);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 212, 148, 0.42),
+    rgba(255, 196, 120, 0.13) 52%,
+    rgba(255, 190, 110, 0) 82%
+  );
+}
+
+/* Idle: the lamps breathe slowly. Lit: steady, brighter, wider spill. */
+.ambient {
+  opacity: 0.32;
+}
+html:not([data-motion="off"]) .ambient {
+  animation: breathe 9s ease-in-out var(--fs-start) infinite;
+}
+.art[data-lamp="on"] .ambient {
+  animation: none;
+  opacity: 0.55;
+}
+.lit {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.art[data-lamp="on"] .lit {
+  opacity: 1;
+}
+/* The clickable lamp is the workbench one, so only its halo and spill brighten;
+   the desk lamp by the monitors just keeps breathing through the ambient layer. */
+.lit .hA,
+.lit .sA {
+  display: none;
+}
+.lit .halo {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 238, 200, 0.95),
+    rgba(255, 214, 148, 0.5) 45%,
+    rgba(255, 190, 110, 0) 80%
+  );
+}
+.lit .hB {
+  width: calc(var(--halo-b-w) * 1.9);
+  height: calc(var(--halo-b-h) * 1.9);
+}
+.lit .sB {
+  width: calc(var(--spill-b-w) * 1.45);
+  height: calc(var(--spill-b-h) * 1.35);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 216, 152, 0.88),
+    rgba(255, 198, 122, 0.3) 50%,
+    rgba(255, 190, 110, 0) 82%
+  );
+}
+
+/* ---------- Interactive hotspots: invisible buttons, marker dots, label chips ---------- */
+.hotspot {
+  position: absolute;
+  z-index: 2;
+  min-width: 44px;
+  min-height: 44px;
+}
+.hotspotOpen {
+  z-index: 20;
+}
+.lampHotspot {
+  left: var(--lamp-hit-x);
+  top: var(--lamp-hit-y);
+  width: var(--lamp-hit-w);
+  height: var(--lamp-hit-h);
+}
+.hotspotButton,
+.lampButton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.3s ease;
+}
+.hotspotButton:hover,
+.hotspotButton:focus-visible,
+.lampButton:hover,
+.lampButton:focus-visible {
+  background: radial-gradient(closest-side, rgba(255, 224, 170, 0.12), transparent 82%);
+}
+
+/* Warm marker dot with a slow ping so objects read as interactive without clutter. */
+.marker {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: #ffe1ad;
+  box-shadow:
+    0 0 0 3px rgba(29, 23, 18, 0.55),
+    0 0 12px 2px rgba(255, 214, 150, 0.55);
+  pointer-events: none;
+  transition: transform 0.25s var(--ease-out-expo);
+}
+.marker::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 225, 173, 0.65);
+  opacity: 0;
+}
+html:not([data-motion="off"]) .marker::after {
+  animation: ping 2.8s ease-out var(--ping, 0s) infinite;
+}
+.hotspot:hover .marker,
+.hotspot:focus-within .marker {
+  transform: scale(1.35);
+}
+
+/* Small mono chip that appears beside the dot on hover or keyboard focus. */
+.chip {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  z-index: 4;
+  padding: 4px 9px;
+  border: 1px solid rgba(243, 235, 221, 0.22);
+  border-radius: 999px;
+  background: rgba(29, 23, 18, 0.86);
+  backdrop-filter: blur(6px);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 11px));
+  transition: opacity 0.2s ease;
+}
+.hotspot[data-chip="below"] .chip {
+  transform: translate(-50%, 12px);
+}
+.hotspot[data-chip="right"] .chip {
+  left: calc(var(--mx) + 12px);
+  transform: translate(0, -50%);
+}
+.hotspot[data-chip="left"] .chip {
+  left: calc(var(--mx) - 12px);
+  transform: translate(-100%, -50%);
+}
+.hotspot:hover .chip,
+.hotspot:focus-within .chip {
+  opacity: 1;
+}
+/* The card already names the object once it is open. */
+.hotspot[data-open="true"] .chip {
+  opacity: 0;
+}
+
+@keyframes ping {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  70%, 100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ---------- Motion on: one shared loop, everything live at once ---------- */
+html:not([data-motion="off"]) .region {
+  animation: fade var(--fs-loop) linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .scroll {
+  animation: scroll var(--fs-loop) linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .l1 {
+  animation: l1 var(--fs-loop) linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .l2 {
+  animation: l2 var(--fs-loop) linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .l3 {
+  animation: l3 var(--fs-loop) linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .cursor {
+  animation: cursor 1.2s linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .printerMove {
+  animation: printerMove var(--fs-loop) ease-in-out var(--fs-start) infinite;
+}
+/* 36 user units is exactly one waveform period, so the trace scrolls seamlessly. */
+html:not([data-motion="off"]) .wave {
+  animation: wave 3.6s linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .smokeRise {
+  opacity: 0;
+  animation: rise 3s linear var(--fs-start) infinite;
+}
+html:not([data-motion="off"]) .smokeSecond {
+  animation-delay: calc(var(--fs-start) + 1.5s);
+}
+
+/* Nothing to animate while offscreen: freeze the loop until the footer returns. */
+.art[data-live="false"] * {
+  animation-play-state: paused !important;
+}
+
+/* Motion off (system preference or the site toggle): show a composed still frame
+   instead of a blank scene. Smoke is the one overlay that only makes sense moving. */
+html[data-motion="off"] .region {
+  opacity: 1;
+}
+html[data-motion="off"] .region[data-kind="smoke"] {
+  display: none;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.72; }
+}
+
+/* Fade in over the first ~0.6s, hold, then fade out over the last ~0.5s. */
+@keyframes fade {
+  0%, 2% { opacity: 0; }
+  5%, 93% { opacity: 1; }
+  97%, 100% { opacity: 0; }
+}
+
+/* Code block drifts up one line group per loop; copies above and below keep it continuous. */
+@keyframes scroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-40px); }
+}
+@keyframes l1 {
+  0%, 5% { opacity: 0; }
+  8%, 100% { opacity: 1; }
+}
+@keyframes l2 {
+  0%, 11% { opacity: 0; }
+  15%, 100% { opacity: 1; }
+}
+@keyframes l3 {
+  0%, 18% { opacity: 0; }
+  22%, 100% { opacity: 1; }
+}
+@keyframes cursor {
+  0%, 49% { opacity: 0.9; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Two smooth passes across the print bed with short dwells at each end. */
+@keyframes printerMove {
+  0%, 6% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  20% { transform: translate(55px, 1px); animation-timing-function: linear; }
+  24% { transform: translate(55px, 1px); animation-timing-function: ease-in-out; }
+  40% { transform: translate(0, 0); animation-timing-function: linear; }
+  44% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  58% { transform: translate(55px, 1px); animation-timing-function: linear; }
+  62% { transform: translate(55px, 1px); animation-timing-function: ease-in-out; }
+  78%, 100% { transform: translate(0, 0); }
+}
+@keyframes wave {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-36px); }
+}
+@keyframes rise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 0.9; }
+  60% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(3px, -20px); }
+}

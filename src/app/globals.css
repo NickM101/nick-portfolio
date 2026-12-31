@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f3ebdd;
+  --color-paper-deep: #e8dcc8;
+  --color-card: #faf5ec;
+  --color-ink: #211a14;
+  --color-muted: #6b5d50;
+  --color-line: #211a1426;
+  --color-ember: #b8431b;
+  --color-ember-soft: #f0a47c;
+  --color-forest: #1f4d40;
+  --color-forest-soft: #9cc7b0;
+  --color-night: #1d1712;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+:root {
+  --intro: 1.15s;
+}
+
+html[data-intro="skip"] {
+  --intro: 0s;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-variation-settings: "SOFT" 30, "WONK" 1;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* ---------- Intro curtain (pure CSS so it always clears) ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-night);
+  color: var(--color-paper);
+  pointer-events: none;
+  animation: curtain 0.7s var(--ease-in-out-quart) 0.95s forwards;
+}
+html[data-intro="skip"] .intro {
+  display: none;
+}
+.intro-bar {
+  transform-origin: left;
+  animation: grow-x 0.9s var(--ease-in-out-quart) both;
+}
+.intro-word {
+  animation: rise 0.6s var(--ease-out-expo) both;
+}
+
+.enter-rise {
+  animation: rise 1s var(--ease-out-expo) both;
+  animation-delay: calc(var(--intro) + var(--d, 0s));
+}
+.enter-fade {
+  animation: fade-up 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--intro) + var(--d, 0s));
+}
+.enter-arch {
+  animation: arch-in 1.2s var(--ease-out-expo) both;
+  animation-delay: calc(var(--intro) + var(--d, 0s));
+}
+
+@keyframes curtain {
+  to {
+    transform: translateY(-101%);
+    visibility: hidden;
+  }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes arch-in {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* ---------- Hero ---------- */
+.hero-wash {
+  transition: clip-path 0.8s var(--ease-in-out-quart);
+}
+.hero-wash[data-side="digital"] {
+  clip-path: inset(0 100% 0 0);
+}
+.hero-wash[data-side="systems"] {
+  clip-path: inset(0 0 0 100%);
+}
+.hero[data-active="digital"] .hero-wash[data-side="digital"] {
+  clip-path: inset(0 50% 0 0);
+}
+.hero[data-active="systems"] .hero-wash[data-side="systems"] {
+  clip-path: inset(0 0 0 50%);
+}
+
+.hero-side {
+  transition: color 0.45s ease 0.1s, opacity 0.45s ease;
+}
+.hero[data-active="digital"] .hero-side[data-side="digital"],
+.hero[data-active="systems"] .hero-side[data-side="systems"] {
+  color: var(--color-paper);
+}
+.hero[data-active="digital"] .hero-side[data-side="systems"],
+.hero[data-active="systems"] .hero-side[data-side="digital"] {
+  opacity: 0.4;
+}
+
+/* Header copies recolour in step with the hero washes so links stay legible on both halves. */
+.header-copy {
+  transition: clip-path 0.8s var(--ease-in-out-quart);
+}
+.header-copy[data-side="digital"] {
+  clip-path: inset(0 100% 0 0);
+}
+.header-copy[data-side="systems"] {
+  clip-path: inset(0 0 0 100%);
+}
+@media (min-width: 1024px) {
+  body:has(.hero[data-active="digital"]) header[data-top] .header-copy[data-side="digital"] {
+    clip-path: inset(0 50% 0 0);
+  }
+  body:has(.hero[data-active="systems"]) header[data-top] .header-copy[data-side="systems"] {
+    clip-path: inset(0 0 0 50%);
+  }
+}
+
+.hero-tint {
+  opacity: 0;
+  mix-blend-mode: color;
+  transition: opacity 0.6s ease;
+}
+
+/* Persona portraits share the frame and wipe in from the same side as the wash. */
+.hero-persona {
+  transform: scale(1.08);
+  transition:
+    clip-path 0.8s var(--ease-in-out-quart),
+    transform 0.9s var(--ease-out-expo);
+}
+.hero-persona[data-side="digital"] {
+  clip-path: inset(0 100% 0 0);
+}
+.hero-persona[data-side="systems"] {
+  clip-path: inset(0 0 0 100%);
+}
+.hero[data-active="digital"] .hero-persona[data-side="digital"],
+.hero[data-active="systems"] .hero-persona[data-side="systems"] {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+.hero[data-active="digital"] .hero-tint[data-side="digital"],
+.hero[data-active="systems"] .hero-tint[data-side="systems"] {
+  opacity: 0.3;
+}
+
+.hero-backdrop {
+  opacity: 0;
+  transition: opacity 0.6s ease 0.2s;
+}
+.hero[data-active="digital"] .hero-backdrop[data-side="digital"],
+.hero[data-active="systems"] .hero-backdrop[data-side="systems"] {
+  opacity: 1;
+}
+
+.code-stream {
+  animation: scroll-y 22s linear infinite;
+}
+.trace {
+  stroke-dasharray: 14 186;
+  animation: trace 3.2s linear infinite;
+}
+
+/* On narrow screens the sides stack, so each side carries its own colour. */
+@media (max-width: 1023px) {
+  .hero-wash {
+    display: none;
+  }
+  .hero[data-active="digital"] .hero-side[data-side="digital"] {
+    background: var(--color-ember);
+  }
+  .hero[data-active="systems"] .hero-side[data-side="systems"] {
+    background: var(--color-forest);
+  }
+  .hero[data-active] .hero-side {
+    opacity: 1;
+  }
+}
+
+/* ---------- Shared motion ---------- */
+.marquee {
+  animation: scroll-x var(--speed, 32s) linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee-pause:hover .marquee {
+  animation-play-state: paused;
+}
+.spin-slow {
+  animation: spin 18s linear infinite;
+}
+.pulse-dot {
+  animation: pulse-dot 2.2s ease-out infinite;
+}
+.wave-bar {
+  animation: wave 1.4s ease-in-out infinite alternate;
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.roll > span {
+  grid-area: 1 / 1;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.roll > span:last-child {
+  transform: translateY(105%);
+}
+:is(a, button):is(:hover, :focus-visible) .roll > span:first-child {
+  transform: translateY(-105%);
+}
+:is(a, button):is(:hover, :focus-visible) .roll > span:last-child {
+  transform: translateY(0);
+}
+
+.grid-paper {
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes scroll-x {
+  to { transform: translateX(-50%); }
+}
+@keyframes scroll-y {
+  to { transform: translateY(-50%); }
+}
+@keyframes trace {
+  from { stroke-dashoffset: 200; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgb(63 143 90 / 0.5); }
+  100% { box-shadow: 0 0 0 9px rgb(63 143 90 / 0); }
+}
+@keyframes wave {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+@keyframes float {
+  50% { transform: translateY(-10px); }
+}
+
+dialog::backdrop {
+  background: rgb(29 23 18 / 0.6);
+  backdrop-filter: blur(6px);
+}
+dialog[open] {
+  animation: dialog-in 0.5s var(--ease-out-expo);
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.97); }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Set before paint from the saved choice or the system preference. */
+html[data-motion="off"] {
+  --intro: 0s;
+  scroll-behavior: auto;
+
+  .intro {
+    display: none;
+  }
+  .scroll-word {
+    opacity: 1 !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

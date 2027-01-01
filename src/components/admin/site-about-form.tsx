@@ -34,20 +34,29 @@ interface SiteAboutFormProps {
 interface AboutSnapshot {
   lede: string;
   paragraphs: string;
+  timeline: string;
+  offClock: string;
   toolbox: string;
 }
 
 const STEPS: readonly WizardStep[] = [
   { id: "lede", title: "Lede", description: "The opening statement of the about section." },
   { id: "paragraphs", title: "Paragraphs", description: "The story paragraphs, separated by blank lines." },
+  { id: "timeline", title: "How I got here", description: "The timeline and the personal notes in the Now card." },
   { id: "toolbox", title: "Toolbox", description: "Tools and technologies you work with." },
   { id: "review", title: "Review & save", description: "Check the details below, then save the about section." },
 ];
+
+function timelineToText(about: About): string {
+  return about.timeline.map((entry) => [entry.period, entry.title, entry.body].join(" | ")).join("\n");
+}
 
 function snapshotFromAbout(about: About): AboutSnapshot {
   return {
     lede: about.lede,
     paragraphs: about.paragraphs.join("\n\n"),
+    timeline: timelineToText(about),
+    offClock: about.offClock.join("\n"),
     toolbox: about.toolbox.join(", "),
   };
 }
@@ -79,6 +88,8 @@ export function SiteAboutForm({ about }: SiteAboutFormProps): ReactElement {
     setSnapshot({
       lede: read("lede"),
       paragraphs: read("paragraphs"),
+      timeline: read("timeline"),
+      offClock: read("offClock"),
       toolbox: read("toolbox"),
     });
   }, [wizard.isReview, formRef]);
@@ -86,6 +97,14 @@ export function SiteAboutForm({ about }: SiteAboutFormProps): ReactElement {
   const paragraphs = snapshot.paragraphs
     .split(/\r?\n[ \t]*\r?\n/)
     .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const timelineLines = snapshot.timeline
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const offClockLines = snapshot.offClock
+    .split(/\r?\n/)
+    .map((line) => line.trim())
     .filter(Boolean);
 
   return (
@@ -139,7 +158,46 @@ export function SiteAboutForm({ about }: SiteAboutFormProps): ReactElement {
         </div>
       </WizardPanel>
 
-      <WizardPanel stepId="toolbox" active={wizard.index === 2}>
+      <WizardPanel stepId="timeline" active={wizard.index === 2}>
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="about-timeline" className={adminLabel}>
+              How I got here
+            </label>
+            <textarea
+              id="about-timeline"
+              name="timeline"
+              rows={9}
+              defaultValue={timelineToText(about)}
+              placeholder={"Early days | Rainmeter on Windows 7 | Making a computer do something useful.\nNow | AI on low-end laptops | Exploring useful AI on modest hardware."}
+              className={adminTextarea}
+            />
+            <FieldError message={errors.timeline ?? errors["timeline.0.title"] ?? errors["timeline.0.period"]} />
+            <p className="mt-1.5 text-xs text-muted">
+              One step per line, in the format <span className="font-mono">Period | Title | Body</span>. Up to 20 steps.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="about-offClock" className={adminLabel}>
+              Off the clock
+            </label>
+            <textarea
+              id="about-offClock"
+              name="offClock"
+              rows={4}
+              defaultValue={about.offClock.join("\n")}
+              placeholder={"Swimming\nVideo games\nPiano and R&B"}
+              className={adminTextarea}
+            />
+            <FieldError message={errors.offClock ?? errors["offClock.0"]} />
+            <p className="mt-1.5 text-xs text-muted">
+              One note per line, shown in the Now card. Up to 12 notes.
+            </p>
+          </div>
+        </div>
+      </WizardPanel>
+
+      <WizardPanel stepId="toolbox" active={wizard.index === 3}>
         <div>
           <label htmlFor="about-toolbox" className={adminLabel}>
             Toolbox
@@ -184,7 +242,24 @@ export function SiteAboutForm({ about }: SiteAboutFormProps): ReactElement {
             )}
           </SummaryItem>
         </SummaryGroup>
-        <SummaryGroup title="Toolbox" onEdit={() => wizard.goTo(2)}>
+        <SummaryGroup title="How I got here" onEdit={() => wizard.goTo(2)}>
+          <SummaryItem label="Timeline" wide>
+            {timelineLines.length === 0 ? (
+              notSet("")
+            ) : (
+              <div className="space-y-1">
+                <p className="text-xs text-muted">
+                  {timelineLines.length} {timelineLines.length === 1 ? "step" : "steps"}
+                </p>
+                <p>{truncate(timelineLines.join(" · "), 180)}</p>
+              </div>
+            )}
+          </SummaryItem>
+          <SummaryItem label="Off the clock" wide>
+            {offClockLines.length === 0 ? notSet("") : offClockLines.join(" · ")}
+          </SummaryItem>
+        </SummaryGroup>
+        <SummaryGroup title="Toolbox" onEdit={() => wizard.goTo(3)}>
           <SummaryItem label="Toolbox" wide>
             {notSet(snapshot.toolbox)}
           </SummaryItem>

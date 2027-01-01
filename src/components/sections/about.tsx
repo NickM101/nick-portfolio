@@ -5,7 +5,6 @@ import type { About as AboutContent, Profile } from "@/content/types";
 import { AboutPortraitCard } from "../about/portrait-card";
 import { ToolboxGrid } from "../about/toolbox-grid";
 import { SlideDeck } from "../layout/slide-deck";
-import { Marquee } from "../ui/marquee";
 import { Reveal } from "../ui/reveal";
 import { Roll } from "../ui/roll";
 
@@ -25,25 +24,8 @@ export function About({ about, profile }: AboutProps): ReactElement {
           className: "bg-paper-deep",
           content: (
             <>
-              {/* Scrolling headline ribbon, inspired by classic editorial about pages. */}
-              <div aria-hidden className="overflow-hidden bg-ink py-3 text-paper md:py-4">
-                <Marquee seconds={42}>
-                  {["a", "b", "c"].map((copy) => (
-                    <span
-                      key={copy}
-                      className="display flex items-center gap-8 pr-8 text-[clamp(2rem,4vw,3.75rem)] whitespace-nowrap italic"
-                    >
-                      About Nick
-                      <span className="text-ember-soft not-italic">✳</span>
-                      <span className="not-italic">A little context</span>
-                      <span className="text-ember-soft not-italic">✳</span>
-                    </span>
-                  ))}
-                </Marquee>
-              </div>
-
               <div className="shell pt-10 pb-16 md:pt-16 md:pb-24">
-                <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+                <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
                   <div className="flex flex-col lg:col-span-7">
                     <p className="label mb-6 flex items-center gap-3 text-muted">
                       <span aria-hidden className="size-2 rounded-full bg-ember" />
@@ -74,12 +56,79 @@ export function About({ about, profile }: AboutProps): ReactElement {
                     </div>
                   </div>
 
-                  <Reveal delay={0.08} className="lg:col-span-5">
+                  <div className="lg:sticky lg:top-24 lg:col-span-5">
                     <AboutPortraitCard profile={profile} />
-                  </Reveal>
+                  </div>
                 </div>
               </div>
             </>
+          ),
+        },
+        {
+          id: "about-timeline",
+          label: "How I got here",
+          className: "bg-paper-deep",
+          content: (
+            <div className="shell pt-4 pb-16 md:pt-8 md:pb-24">
+              <Reveal>
+                <section
+                  aria-labelledby="about-timeline"
+                  className="relative overflow-hidden rounded-[2.5rem] border border-line bg-paper p-7 md:p-12"
+                >
+                  <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
+                    <div>
+                      <p className="label text-ember">(04) How I got here</p>
+                      <h2 id="about-timeline" className="display mt-3 text-[clamp(2rem,3.6vw,3rem)]">
+                        Curiosity, then a lot of building.
+                      </h2>
+                    </div>
+                    <p className="max-w-xs text-sm leading-relaxed text-muted">
+                      From customising a desktop to wiring microcontrollers — the short version of the path.
+                    </p>
+                  </div>
+
+                  <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
+                    <ol className="relative space-y-7 border-l border-line pl-6 lg:col-span-8 lg:pl-8">
+                      {about.timeline.map((entry) => (
+                        <li key={`${entry.period}-${entry.title}`} className="relative">
+                          <span
+                            aria-hidden
+                            className="absolute top-1.5 -left-[1.84rem] size-2.5 rounded-full border-2 border-paper bg-ember lg:-left-[2.34rem]"
+                          />
+                          <p className="label text-muted">{entry.period}</p>
+                          <h3 className="display mt-1.5 text-[1.5rem] leading-[1.15]">{entry.title}</h3>
+                          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted md:text-base">{entry.body}</p>
+                        </li>
+                      ))}
+                    </ol>
+
+                    <aside className="self-start rounded-[1.75rem] bg-night p-6 text-paper lg:col-span-4 lg:sticky lg:top-28">
+                      <p className="label flex items-center gap-2.5 text-ember-soft">
+                        <span aria-hidden className="pulse-dot size-2 shrink-0 rounded-full bg-ember-soft" />
+                        Now
+                      </p>
+                      <p className="display mt-4 text-[1.65rem] leading-[1.15]">What I&rsquo;m working on</p>
+                      <p className="mt-3 text-sm leading-relaxed text-paper/75">
+                        {profile.currentlyExploring || "Applied AI and connected systems."}
+                      </p>
+                      {about.offClock.length > 0 ? (
+                        <div className="mt-6 border-t border-paper/15 pt-5">
+                          <p className="label text-paper/60">Off the clock</p>
+                          <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-paper/80">
+                            {about.offClock.map((item) => (
+                              <li key={item} className="flex items-start gap-2.5">
+                                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ember-soft" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                    </aside>
+                  </div>
+                </section>
+              </Reveal>
+            </div>
           ),
         },
         {
@@ -96,7 +145,7 @@ export function About({ about, profile }: AboutProps): ReactElement {
                   <div aria-hidden className="grid-paper pointer-events-none absolute inset-0 text-paper opacity-[0.05]" />
                   <div className="relative flex flex-wrap items-end justify-between gap-6 border-b border-paper/15 pb-6">
                     <div>
-                      <p className="label text-ember-soft">(04) In the toolbox</p>
+                      <p className="label text-ember-soft">(05) In the toolbox</p>
                       <h2 id="about-toolbox" className="display mt-3 text-[clamp(2rem,3.6vw,3rem)]">
                         Tools I reach for.
                       </h2>

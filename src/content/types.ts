@@ -112,6 +112,10 @@ export interface Project {
   isPlaceholder: boolean;
   facts: readonly ProjectFact[];
   outline: readonly ProjectFact[];
+  /** Ordered steps describing how the system works, from input to outcome. */
+  systemPath: readonly ProjectFact[];
+  /** Engineering notes: decisions, trade-offs and what was learned. */
+  engineeringNotes: readonly ProjectFact[];
   publishedAt: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
@@ -119,9 +123,19 @@ export interface Project {
   updatedAt: string;
 }
 
+export interface TimelineEntry {
+  /** Short time label, e.g. "University" or "Now". */
+  period: string;
+  title: string;
+  body: string;
+}
+
 export interface About {
   lede: string;
   paragraphs: readonly string[];
+  timeline: readonly TimelineEntry[];
+  /** Personal notes shown in the "Now" card on the about page. */
+  offClock: readonly string[];
   toolbox: readonly string[];
 }
 
@@ -196,7 +210,6 @@ export interface Article {
 
 /** External links for hotspots in the footer studio scene. `null` shows a "coming soon" card. */
 export interface SceneLinks {
-  spotify: string | null;
   prints: string | null;
 }
 

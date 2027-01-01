@@ -19,3 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Typography
 
 - Do not italicize display or heading text for emphasis (no `<em>` or `italic` on headings, hero lines, or section accents). Keep headings upright and use weight, color, or punctuation for emphasis instead.
+
+## Glossary
+
+- See `docs/GLOSSARY.md` for the shared vocabulary used in site copy, the content model and the codebase.

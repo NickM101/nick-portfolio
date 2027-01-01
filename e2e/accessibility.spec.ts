@@ -9,10 +9,10 @@ const PUBLIC_ROUTES = [
   "/",
   "/expertise",
   "/work",
-  "/work/operational-platform",
+  "/work/jamcas-boutique",
   "/about",
   "/writing",
-  "/writing/operable-systems",
+  "/writing/api-design",
   "/contact",
   "/privacy",
 ];

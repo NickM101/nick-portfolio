@@ -59,6 +59,8 @@ describe("content input validation", () => {
       repoUrl: "",
       facts: [],
       outline: [],
+      systemPath: [],
+      engineeringNotes: [],
       isPlaceholder: false,
       publishedAt: null,
       seoTitle: null,

@@ -94,6 +94,8 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
   const [repoUrl, setRepoUrl] = useState(project?.repoUrl ?? "");
   const [facts, setFacts] = useState(pairsToText(project?.facts));
   const [outline, setOutline] = useState(pairsToText(project?.outline));
+  const [systemPath, setSystemPath] = useState(pairsToText(project?.systemPath));
+  const [engineeringNotes, setEngineeringNotes] = useState(pairsToText(project?.engineeringNotes));
   const [isPlaceholder, setIsPlaceholder] = useState(project?.isPlaceholder ?? false);
   const [publishedAt, setPublishedAt] = useState(toDatetimeLocal(project?.publishedAt));
   const [seoTitle, setSeoTitle] = useState(project?.seoTitle ?? "");
@@ -108,7 +110,7 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
       { id: "summary", title: "Summary & tags" },
       { id: "body", title: "Case study body" },
       { id: "details", title: "Project details" },
-      { id: "structure", title: "Facts & outline" },
+      { id: "structure", title: "Story structure" },
       { id: "media", title: "Media" },
       { id: "publishing", title: "Publishing" },
       { id: "seo", title: "SEO" },
@@ -406,13 +408,13 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
                 <textarea
                   id="facts"
                   name="facts"
-                  rows={6}
+                  rows={5}
                   value={facts}
                   onChange={(event) => setFacts(event.target.value)}
                   placeholder={"Role: Lead engineer\nTimeline: 6 weeks"}
                   className={`${adminTextarea} font-mono text-[0.82rem]`}
                 />
-                <p className="mt-1.5 text-xs text-muted">{PAIRS_HINT}</p>
+                <p className="mt-1.5 text-xs text-muted">{PAIRS_HINT} (max 6)</p>
                 <FieldError message={firstError(errors, "facts")} />
               </div>
               <div>
@@ -422,14 +424,50 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
                 <textarea
                   id="outline"
                   name="outline"
-                  rows={6}
+                  rows={5}
                   value={outline}
                   onChange={(event) => setOutline(event.target.value)}
-                  placeholder={"Role: Lead engineer"}
+                  placeholder={"The problem: What was not working\nSystem design: How the pieces fit"}
                   className={`${adminTextarea} font-mono text-[0.82rem]`}
                 />
-                <p className="mt-1.5 text-xs text-muted">{PAIRS_HINT}</p>
+                <p className="mt-1.5 text-xs text-muted">{PAIRS_HINT} (max 6)</p>
                 <FieldError message={firstError(errors, "outline")} />
+              </div>
+              <div>
+                <label htmlFor="systemPath" className={adminLabel}>
+                  System path
+                </label>
+                <textarea
+                  id="systemPath"
+                  name="systemPath"
+                  rows={5}
+                  value={systemPath}
+                  onChange={(event) => setSystemPath(event.target.value)}
+                  placeholder={"Request: Enters through one typed API\nQueue: Slow work waits outside the request"}
+                  className={`${adminTextarea} font-mono text-[0.82rem]`}
+                />
+                <p className="mt-1.5 text-xs text-muted">
+                  Ordered steps from input to outcome. {PAIRS_HINT} (max 8)
+                </p>
+                <FieldError message={firstError(errors, "systemPath")} />
+              </div>
+              <div>
+                <label htmlFor="engineeringNotes" className={adminLabel}>
+                  Engineering notes
+                </label>
+                <textarea
+                  id="engineeringNotes"
+                  name="engineeringNotes"
+                  rows={5}
+                  value={engineeringNotes}
+                  onChange={(event) => setEngineeringNotes(event.target.value)}
+                  placeholder={"Why this approach: The trade-off that mattered\nHow we know it works: The check we used"}
+                  className={`${adminTextarea} font-mono text-[0.82rem]`}
+                />
+                <p className="mt-1.5 text-xs text-muted">
+                  Decisions, trade-offs and lessons. {PAIRS_HINT} (max 8)
+                </p>
+                <FieldError message={firstError(errors, "engineeringNotes")} />
               </div>
             </div>
           </WizardPanel>
@@ -643,12 +681,18 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
               <SummaryItem label="Repository URL">{notSet(repoUrl)}</SummaryItem>
             </SummaryGroup>
 
-            <SummaryGroup title="Facts & outline" onEdit={() => goTo(4)}>
+            <SummaryGroup title="Story structure" onEdit={() => goTo(4)}>
               <SummaryItem label="Facts" wide>
                 {facts.trim() ? truncate(facts, 140) : notSet(facts)}
               </SummaryItem>
               <SummaryItem label="Outline" wide>
                 {outline.trim() ? truncate(outline, 140) : notSet(outline)}
+              </SummaryItem>
+              <SummaryItem label="System path" wide>
+                {systemPath.trim() ? truncate(systemPath, 140) : notSet(systemPath)}
+              </SummaryItem>
+              <SummaryItem label="Engineering notes" wide>
+                {engineeringNotes.trim() ? truncate(engineeringNotes, 140) : notSet(engineeringNotes)}
               </SummaryItem>
             </SummaryGroup>
 

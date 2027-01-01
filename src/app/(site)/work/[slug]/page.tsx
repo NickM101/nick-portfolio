@@ -6,11 +6,13 @@ import { listPublishedProjects } from "@/lib/data/projects";
 import { absoluteUrl } from "@/lib/site";
 import { ContentCta } from "@/components/content-cta";
 import { BookReader } from "@/components/reading/book-reader";
+import { ProjectEngineeringNotes } from "@/components/work/project-engineering-notes";
 import { ProjectFaq } from "@/components/work/project-faq";
 import { ProjectGallery } from "@/components/work/project-gallery";
 import { ProjectHero } from "@/components/work/project-hero";
 import { ProjectRelated } from "@/components/work/project-related";
 import { ProjectStoryTabs } from "@/components/work/project-story-tabs";
+import { ProjectSystemPath } from "@/components/work/project-system-path";
 import styles from "@/components/work/project-detail.module.css";
 
 const PLACEHOLDER_SLUG = "__placeholder__";
@@ -127,6 +129,8 @@ async function ProjectDetail({ params }: ProjectPageProps): Promise<ReactElement
 
       <ProjectHero project={project} groupTitle={groupTitle} published={published} />
 
+      <ProjectSystemPath steps={project.systemPath} group={project.group} />
+
       <ProjectStoryTabs
         outline={project.outline}
         role={project.role}
@@ -156,6 +160,8 @@ async function ProjectDetail({ params }: ProjectPageProps): Promise<ReactElement
           />
         </div>
       </section>
+
+      <ProjectEngineeringNotes notes={project.engineeringNotes} group={project.group} />
 
       <ProjectFaq
         outline={project.outline}

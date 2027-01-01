@@ -5,7 +5,7 @@ import { Writing } from "@/components/sections/writing";
 
 export const metadata: Metadata = {
   title: "Writing",
-  description: "Notes and thinking on engineering, applied AI and connected systems.",
+  description: "Practical notes from building systems — what worked, what failed and what I’d do differently.",
 };
 
 interface WritingPageProps {

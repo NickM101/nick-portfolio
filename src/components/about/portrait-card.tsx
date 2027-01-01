@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type PointerEvent, type ReactElement } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import type { Profile } from "@/content/types";
 
 interface GalleryPhoto {
@@ -59,7 +61,7 @@ export function AboutPortraitCard({ profile }: { profile: Profile }): ReactEleme
     <div
       onPointerEnter={handleEnter}
       onPointerLeave={handleLeave}
-      className="relative flex h-full min-h-[30rem] flex-col overflow-hidden rounded-[2.5rem] bg-ember p-7 text-paper md:p-9"
+      className="relative flex min-h-[30rem] flex-col overflow-hidden rounded-[2.5rem] bg-ember p-7 text-paper md:p-9 lg:h-[calc(100dvh-12rem)] lg:min-h-[34rem] lg:max-h-[46rem]"
     >
       {/* The default ember composition fades away while the photographs take over. */}
       <div
@@ -113,11 +115,29 @@ export function AboutPortraitCard({ profile }: { profile: Profile }): ReactEleme
         }`}
       />
 
-      <div className="relative z-10 flex items-center justify-between gap-4">
-        <p className="label text-paper/90">{profile.availability || "Open to work"}</p>
-        <p className="label shrink-0 text-paper/80 whitespace-nowrap">
-          {photoActive ? `${String(index).padStart(2, "0")} / ${String(GALLERY.length).padStart(2, "0")}` : profile.yearsOfExperience}
+      <div className="relative z-10 flex items-start justify-between gap-3">
+        <p className="flex max-w-[15rem] items-start gap-2.5 rounded-2xl border border-paper/20 bg-ink/25 px-3.5 py-2 text-[0.7rem] leading-snug font-medium tracking-wide text-paper backdrop-blur-sm">
+          <span aria-hidden className="pulse-dot mt-1.5 size-2 shrink-0 rounded-full bg-[#8fe0a8]" />
+          <span>{profile.availability || "Open to work"}</span>
         </p>
+        <div className="flex shrink-0 items-center gap-2">
+          <p className="rounded-full border border-paper/25 bg-ink/20 px-3 py-1.5 text-[0.65rem] font-medium tracking-[0.1em] uppercase backdrop-blur-sm">
+            {photoActive ? `${String(index).padStart(2, "0")} / ${String(GALLERY.length).padStart(2, "0")}` : profile.yearsOfExperience}
+          </p>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-6 max-w-[16rem]">
+        <p className="text-[0.65rem] font-medium tracking-[0.14em] text-paper/70 uppercase">Currently exploring</p>
+        <p className="mt-1.5 text-sm leading-snug text-paper/95">
+          {profile.currentlyExploring || "Applied AI and connected systems."}
+        </p>
+        {profile.location ? (
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-paper/80">
+            <MapPin size={13} aria-hidden />
+            {profile.location}
+          </p>
+        ) : null}
       </div>
 
       <button
@@ -155,6 +175,13 @@ export function AboutPortraitCard({ profile }: { profile: Profile }): ReactEleme
           <p className="display text-3xl md:text-4xl">{name}</p>
           <p className="mt-1.5 text-sm text-paper/90">{profile.role}</p>
         </div>
+        <Link
+          href="/contact"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
+        >
+          Work with me
+          <ArrowUpRight size={14} aria-hidden />
+        </Link>
       </div>
     </div>
   );

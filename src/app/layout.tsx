@@ -1,27 +1,56 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactElement } from "react";
-import { Fraunces, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { BootScript } from "@/components/boot-script";
 import { Providers } from "@/components/providers";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, isIndexable } from "@/lib/site";
 import "./globals.css";
 
-const fraunces = Fraunces({
+// Self-hosted latin subsets, so builds and dev do not depend on Google Fonts.
+const fraunces = localFont({
+  src: [
+    {
+      path: "./fonts/Fraunces-Variable.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+    {
+      path: "./fonts/Fraunces-Italic.woff2",
+      weight: "100 900",
+      style: "italic",
+    },
+  ],
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
+const hanken = localFont({
+  src: "./fonts/HankenGrotesk-Variable.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-hanken",
+  display: "swap",
+});
 
-const plexMono = IBM_Plex_Mono({
+const plexMono = localFont({
+  src: [
+    {
+      path: "./fonts/IBMPlexMono-400.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/IBMPlexMono-500.woff2",
+      weight: "500",
+      style: "normal",
+    },
+  ],
   variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  display: "swap",
 });
 
-const siteTitle = "Nick Munene — Engineer, builder, systems thinker";
-const siteDescription = "Nick Munene — software engineering, applied AI and connected systems.";
+const siteTitle = "Nick Munene — Applied AI & Connected Systems Engineer";
+const siteDescription = "Nick Munene — software engineer building dependable systems across applied AI, applications and connected hardware.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -30,6 +59,7 @@ export const metadata: Metadata = {
     template: "%s — Nick Munene",
   },
   description: siteDescription,
+  robots: isIndexable() ? undefined : { index: false, follow: false },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },

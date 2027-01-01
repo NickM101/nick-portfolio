@@ -35,12 +35,14 @@ async function main(): Promise<void> {
   }
 
   const passwordHash = await hashPassword(password);
-  const existingUser = await db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1);
-  if (existingUser[0]) {
+  // There is a single owner account: reuse any existing user when ADMIN_EMAIL changes.
+  const users = await db.select().from(schema.users);
+  const existingUser = users.find((user) => user.email === email) ?? users[0];
+  if (existingUser) {
     await db
       .update(schema.users)
-      .set({ name, passwordHash, updatedAt: Date.now() })
-      .where(eq(schema.users.id, existingUser[0].id));
+      .set({ email, name, passwordHash, updatedAt: Date.now() })
+      .where(eq(schema.users.id, existingUser.id));
     console.log(`Admin account updated: ${email}`);
   } else {
     await db.insert(schema.users).values({
@@ -69,6 +71,45 @@ async function main(): Promise<void> {
   }
 
   if ((await data.listPublishedArticles()).length === 0 && (await data.listArticlesAdmin()).length === 0) {
+    // Import the bundled article images so a fresh database has working media URLs.
+    const seedMedia = [
+      {
+        file: "api-design-cover.png",
+        originalName: "api-design-cover.png",
+        mime: "image/png",
+        alt: "Abstract ember and amber artwork with a geometric asterisk over a fine grid",
+        legacyUrl: "/media/d281dd1a-9c47-4ea8-a72b-9fb2260e8c96.png",
+      },
+      {
+        file: "api-request-lifecycle.png",
+        originalName: "api-request-lifecycle.png",
+        mime: "image/png",
+        alt: "Diagram of a request passing through request, authenticate, validate, rate limit, handler and respond stages",
+        legacyUrl: "/media/c56d17e8-06e5-4968-8460-ad70c705d27c.png",
+      },
+    ];
+    const urlMap = new Map<string, string>();
+    for (const item of seedMedia) {
+      const source = path.join(process.cwd(), "seed", "media", item.file);
+      if (!fs.existsSync(source)) continue;
+      const existing = (await data.listMedia("image")).find((media) => media.originalName === item.originalName);
+      const saved =
+        existing ??
+        (await data.saveUpload({
+          buffer: fs.readFileSync(source),
+          originalName: item.originalName,
+          mime: item.mime,
+          alt: item.alt,
+        }));
+      urlMap.set(item.legacyUrl, saved.url);
+    }
+    const rewriteUrl = (value: string | null): string | null => {
+      if (!value) return value;
+      let result = value;
+      for (const [from, to] of urlMap) result = result.split(from).join(to);
+      return result;
+    };
+
     for (const article of localContent.articles) {
       await data.createArticle({
         title: article.title,
@@ -77,8 +118,8 @@ async function main(): Promise<void> {
         group: article.group,
         status: article.status,
         excerpt: article.excerpt,
-        body: article.body,
-        coverUrl: article.coverUrl,
+        body: rewriteUrl(article.body) ?? article.body,
+        coverUrl: rewriteUrl(article.coverUrl),
         coverAlt: article.coverAlt,
         tags: [...article.tags],
         featured: article.featured,
@@ -120,6 +161,8 @@ async function main(): Promise<void> {
         repoUrl: project.repoUrl,
         facts: [...project.facts],
         outline: [...project.outline],
+        systemPath: [...project.systemPath],
+        engineeringNotes: [...project.engineeringNotes],
         isPlaceholder: project.isPlaceholder,
         publishedAt: project.publishedAt,
         seoTitle: project.seoTitle,

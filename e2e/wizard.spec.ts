@@ -180,7 +180,7 @@ test.describe("admin wizards", () => {
     await walkFormSteps(page, 'form:has(#profile-firstName)', "profile");
     await walkFormSteps(page, 'form:has(#about-lede)', "about");
     await walkFormSteps(page, 'form:has(#contact-copy-message)', "contact copy");
-    await walkFormSteps(page, 'form:has(#scene-spotify)', "footer links");
+    await walkFormSteps(page, 'form:has(#scene-prints)', "footer links");
     await walkFormSteps(page, 'form:has(input[name="groups"])', "expertise groups");
   });
 });

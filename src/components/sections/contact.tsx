@@ -36,6 +36,10 @@ export function Contact({ profile, message }: ContactProps): ReactElement {
                 <dt className="label text-paper/45">Based in</dt>
                 <dd className="mt-1.5 text-paper/80">{profile.location}</dd>
               </div>
+              <div>
+                <dt className="label text-paper/45">Replies</dt>
+                <dd className="mt-1.5 text-paper/80">Usually within 2 business days</dd>
+              </div>
             </dl>
           </div>
 

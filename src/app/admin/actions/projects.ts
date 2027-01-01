@@ -11,6 +11,7 @@ import { formBool, formString, splitLines, splitList, zodFieldErrors, type Actio
 import { projectInputSchema, slugify } from "@/lib/validation";
 
 const MAX_PAIRS = 6;
+const MAX_EXTRA_PAIRS = 8;
 
 function normalizePublishedAt(value: string): { value: string | null; valid: boolean } {
   const trimmed = value.trim();
@@ -61,12 +62,25 @@ export async function saveProjectAction(prevState: ActionState, formData: FormDa
 
   const facts = parsePairs(formString(formData, "facts"));
   const outline = parsePairs(formString(formData, "outline"));
-  if (facts.length > MAX_PAIRS || outline.length > MAX_PAIRS) {
+  const systemPath = parsePairs(formString(formData, "systemPath"));
+  const engineeringNotes = parsePairs(formString(formData, "engineeringNotes"));
+  if (
+    facts.length > MAX_PAIRS ||
+    outline.length > MAX_PAIRS ||
+    systemPath.length > MAX_EXTRA_PAIRS ||
+    engineeringNotes.length > MAX_EXTRA_PAIRS
+  ) {
     return {
       error: "Please fix the highlighted fields.",
       fieldErrors: {
         ...(facts.length > MAX_PAIRS ? { facts: `Use ${MAX_PAIRS} entries or fewer.` } : {}),
         ...(outline.length > MAX_PAIRS ? { outline: `Use ${MAX_PAIRS} entries or fewer.` } : {}),
+        ...(systemPath.length > MAX_EXTRA_PAIRS
+          ? { systemPath: `Use ${MAX_EXTRA_PAIRS} steps or fewer.` }
+          : {}),
+        ...(engineeringNotes.length > MAX_EXTRA_PAIRS
+          ? { engineeringNotes: `Use ${MAX_EXTRA_PAIRS} notes or fewer.` }
+          : {}),
       },
     };
   }
@@ -92,6 +106,8 @@ export async function saveProjectAction(prevState: ActionState, formData: FormDa
     repoUrl: formString(formData, "repoUrl"),
     facts,
     outline,
+    systemPath,
+    engineeringNotes,
     isPlaceholder: formBool(formData, "isPlaceholder"),
     publishedAt: published.value,
     seoTitle: formString(formData, "seoTitle"),

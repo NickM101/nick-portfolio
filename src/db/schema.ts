@@ -153,6 +153,8 @@ export const projects = sqliteTable(
     repoUrl: text("repo_url"),
     facts: text("facts", { mode: "json" }).$type<{ label: string; value: string }[]>().notNull().default([]),
     outline: text("outline", { mode: "json" }).$type<{ label: string; value: string }[]>().notNull().default([]),
+    systemPath: text("system_path", { mode: "json" }).$type<{ label: string; value: string }[]>().notNull().default([]),
+    engineeringNotes: text("engineering_notes", { mode: "json" }).$type<{ label: string; value: string }[]>().notNull().default([]),
     isPlaceholder: integer("is_placeholder", { mode: "boolean" }).notNull().default(false),
     publishedAt: integer("published_at"),
     seoTitle: text("seo_title"),

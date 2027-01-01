@@ -1,5 +1,6 @@
 "use server";
 
+import nodemailer from "nodemailer";
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { createMessage } from "@/lib/data/messages";
@@ -62,39 +63,36 @@ async function clientKey(): Promise<string> {
   return ip.slice(0, 100);
 }
 
-/** Optional Resend notification. Never throws: a failed email must not fail the submission. */
+/** Optional Gmail SMTP notification. Never throws: a failed email must not fail the submission. */
 async function notifyByEmail(input: ContactInput): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_NOTIFICATION_TO;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !to || !from) return;
+  const user = process.env.GMAIL_USER?.trim();
+  const pass = process.env.GMAIL_APP_PASSWORD?.trim();
+  if (!user || !pass) return;
+  const to = process.env.CONTACT_NOTIFICATION_TO?.trim() || user;
+  const from = process.env.CONTACT_FROM_EMAIL?.trim() || `Portfolio <${user}>`;
+
+  const transport = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user, pass },
+  });
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: input.email,
-        subject: `Portfolio contact — ${input.subject || input.name}`,
-        text: [
-          `Name: ${input.name}`,
-          `Email: ${input.email}`,
-          `Phone: ${input.phone || "(not provided)"}`,
-          `Subject: ${input.subject || "(none)"}`,
-          "",
-          input.message,
-        ].join("\n"),
-      }),
+    await transport.sendMail({
+      from,
+      to,
+      replyTo: input.email,
+      subject: `Portfolio contact — ${input.subject || input.name}`,
+      text: [
+        `Name: ${input.name}`,
+        `Email: ${input.email}`,
+        `Phone: ${input.phone || "(not provided)"}`,
+        `Subject: ${input.subject || "(none)"}`,
+        "",
+        input.message,
+      ].join("\n"),
     });
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.error("Contact notification email was rejected", response.status, detail.slice(0, 300));
-    }
   } catch (error) {
     console.error("Contact notification email failed", error);
   }

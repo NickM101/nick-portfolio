@@ -266,7 +266,7 @@ export function Writing({
       accentItalic={false}
       divider={false}
     >
-      Field notes on building software, applied AI and connected systems — what worked, what didn’t, and why.
+      Practical notes from building systems — what I tried, what failed and what I’d do differently next time.
     </SectionHeading>
   );
 

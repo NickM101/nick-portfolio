@@ -19,12 +19,12 @@ Open http://localhost:3000. The admin sign-in is at http://localhost:3000/admin/
 
 The default development credentials are written in `.env.example`:
 
-- Email: `admin@example.com`
+- Email: `nickmunene101@gmail.com`
 - Password: `change-me-now-please`
 
 `pnpm db:seed` syncs the admin account with `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` every time it runs (so re-running it resets the password to the env value). Content is only seeded into empty tables and never overwrites admin edits.
 
-> **Before publishing:** change the admin password, set `NEXT_PUBLIC_SITE_URL`, update the email and social links in **Admin → Site content**, replace the sample writing/projects, and upload your real CV in **Admin → Resume**. The sample content is intentionally illustrative.
+> **Before publishing:** set the real admin password in `.env.production` and run the seed explicitly, configure Gmail SMTP, and make sure `NEXT_PUBLIC_SITE_URL` is `https://nickmunene.dev`. The seed content is the production set: Jamcas Boutique, MixCraft and the ESP32 round-display series, plus the API design article and the real CV.
 
 ## What is included
 
@@ -106,11 +106,13 @@ See `.env.example` for the full list and comments.
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical/OG/sitemap/RSS base URL. Defaults to `http://localhost:3000`. Set before building. |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical/OG/sitemap/RSS base URL. Defaults to `https://nickmunene.dev`. Set before building (Docker build arg in compose). |
+| `NEXT_PUBLIC_REPORT_EMAIL` | No | Address for the error page's "Send bug report" mail link. Defaults to `hello@example.com`. |
+| `NEXT_PUBLIC_ALLOW_INDEXING` | No | Set `false` for staging/preview builds to add `noindex` metadata and disallow crawlers. Defaults to `true`. |
 | `DATABASE_PATH` | No | SQLite file. Defaults to `./data/portfolio.db`. |
 | `STORAGE_DIR` | No | Upload directory. Defaults to `./data/uploads`. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | For seeding | Used by `pnpm db:seed`. Password must be at least 10 characters. |
-| `RESEND_API_KEY`, `CONTACT_NOTIFICATION_TO`, `CONTACT_FROM_EMAIL` | No | If all are set, contact submissions also send an email notification via Resend. Messages are always stored in the inbox first. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `CONTACT_NOTIFICATION_TO`, `CONTACT_FROM_EMAIL` | No | Gmail SMTP notification. `GMAIL_APP_PASSWORD` is a Google app password, not the account password. `CONTACT_NOTIFICATION_TO` defaults to `GMAIL_USER`. Messages are always stored in the inbox first. |
 | `COOKIE_INSECURE` | No | Set to `1` only for plain-HTTP production testing (for example local E2E over http); otherwise production cookies are `Secure`. |
 
 ## Tests and CI
@@ -140,3 +142,39 @@ Everything lives under `data/` by default:
 - `data/uploads/` — uploaded images and PDFs.
 
 Stop the server (or use SQLite's online backup) and copy both paths to back up. To restore, put them back in place and run `pnpm db:migrate` if the schema is older. The `public/cv/nick-munene-cv.pdf` file is only the fallback CV; once a PDF is uploaded in **Admin → Resume**, the database + uploads directory are the source of truth.
+
+
+## Production deployment (Docker, staging + production)
+
+The repo ships a multi-stage `Dockerfile` (Node 24) and a single `docker-compose.yml` that runs production, staging and Caddy (automatic HTTPS):
+
+| Host | Service | Build-time site URL | Volume |
+| --- | --- | --- | --- |
+| `nickmunene.dev` (+ `www` redirect) | `app-prod` | `https://nickmunene.dev` | `portfolio-prod-data` |
+| `staging.nickmunene.dev` | `app-staging` | `https://staging.nickmunene.dev` (noindex) | `portfolio-staging-data` |
+
+Staging and production have separate images, env files, databases and upload volumes, so staging never touches production content.
+
+### First deploy on the server
+
+```bash
+# 1. DNS: point nickmunene.dev, www and staging.nickmunene.dev at the server (ports 80/443 open).
+git clone <repo> nick-portfolio && cd nick-portfolio
+cp .env.production.example .env.production   # fill GMAIL_APP_PASSWORD
+cp .env.staging.example .env.staging         # fill GMAIL_APP_PASSWORD
+docker compose up -d --build
+docker compose ps
+```
+
+App containers bind no host ports; Caddy is the only exposed service and obtains/renews certificates automatically. The entrypoint migrates on every start and seeds only when the database file does not exist yet (first boot of an empty volume).
+
+- **Admin password:** keep it in `.env.production` / `.env.staging`. To reset it deliberately, run `docker compose run --rm app-prod pnpm db:seed` (or `app-staging`). Restarts do not reset it.
+- **Update:** `git pull && docker compose up -d --build app-prod` (or `app-staging`).
+- **Logs:** `docker compose logs -f app-prod`.
+- **Backups:** data lives in the `portfolio-prod-data` volume (`/app/data/portfolio.db` + `/app/data/uploads`). For example:
+  `docker compose exec app-prod sh -c 'sqlite3 /app/data/portfolio.db ".backup /app/data/backup.db" && tar czf /app/data/backup.tgz -C /app/data backup.db uploads'` then copy out with `docker cp`. (Or stop the container and archive the volume.)
+- **Migrating existing local data:** copy `data/portfolio.db` and `data/uploads/` into the production volume before the first start, or leave the volume empty and let the entrypoint seed the production content above.
+
+### Hardening
+
+`next.config.ts` sends a Content-Security-Policy (with YouTube frame allowlist for the footer scene), HSTS in production, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`. Admin remains laptop-only and `noindex`. Cookies are `Secure` unless `COOKIE_INSECURE=1` is explicitly set for plain-HTTP testing.

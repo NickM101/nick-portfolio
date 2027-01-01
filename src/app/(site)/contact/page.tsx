@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { getSiteContent } from "@/content";
 import { ContactIntro } from "@/components/sections/contact-intro";
 import { ContactForm } from "@/components/sections/contact-form";
+import { ContactWorkingTogether } from "@/components/sections/contact-working-together";
 import { SlideDeck } from "@/components/layout/slide-deck";
 
 export const metadata: Metadata = {
@@ -25,6 +26,12 @@ export default async function ContactPage(): Promise<ReactElement> {
             content: <ContactIntro profile={profile} message={contact} />,
           },
           {
+            id: "contact-working-together",
+            label: "Working together",
+            className: "bg-paper-deep",
+            content: <ContactWorkingTogether profile={profile} />,
+          },
+          {
             id: "contact-form-slide",
             label: "Send a note",
             className: "bg-night",
@@ -41,7 +48,7 @@ export default async function ContactPage(): Promise<ReactElement> {
                 <div className="shell relative py-16 md:py-24">
                   <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
                     <div className="lg:sticky lg:top-28 lg:self-start">
-                      <p className="label text-ember-soft">(06) Start a conversation</p>
+                      <p className="label text-ember-soft">(07) Start a conversation</p>
                       <h2
                         id="send-a-note-title"
                         className="display mt-5 text-balance text-[clamp(2.5rem,5vw,4.25rem)]"

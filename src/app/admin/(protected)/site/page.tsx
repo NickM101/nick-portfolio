@@ -74,7 +74,7 @@ export default async function AdminSitePage(): Promise<ReactElement> {
             About
           </h2>
           <p className="mt-2 mb-6 max-w-3xl text-sm text-muted">
-            The lede, story paragraphs and toolbox shown on the about page and home intro.
+            The lede, story paragraphs, timeline, Now card and toolbox shown on the about page and home intro.
           </p>
           <SiteAboutForm about={about} />
         </section>

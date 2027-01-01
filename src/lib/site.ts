@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "http://localhost:3000";
+const DEFAULT_SITE_URL = "https://nickmunene.dev";
 
 /** Public origin of the site, without a trailing slash. */
 export function getSiteUrl(): string {
@@ -13,4 +13,9 @@ export function absoluteUrl(path = "/"): string {
   const base = getSiteUrl();
   if (!path || path === "/") return base;
   return `${base}/${path.replace(/^\/+/, "")}`;
+}
+
+/** Staging and preview builds set NEXT_PUBLIC_ALLOW_INDEXING=false to stay out of search. */
+export function isIndexable(): boolean {
+  return process.env.NEXT_PUBLIC_ALLOW_INDEXING?.trim().toLowerCase() !== "false";
 }

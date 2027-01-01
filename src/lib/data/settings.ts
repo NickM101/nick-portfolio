@@ -61,7 +61,7 @@ export async function getContactMessage(): Promise<string> {
 
 export async function getScene(): Promise<SceneLinks> {
   const stored = await readSetting<Partial<SceneLinks>>(SETTING_KEYS.scene);
-  return { spotify: stored?.spotify ?? null, prints: stored?.prints ?? null };
+  return { prints: stored?.prints ?? null };
 }
 
 export async function getResumePdfUrl(): Promise<string | null> {

@@ -86,6 +86,8 @@ function project(overrides: Partial<Project>): Project {
     isPlaceholder: false,
     facts: [],
     outline: [],
+    systemPath: [],
+    engineeringNotes: [],
     publishedAt: "2026-01-10T09:00:00.000Z",
     seoTitle: null,
     seoDescription: null,
@@ -140,7 +142,7 @@ describe("stats", () => {
         project({ id: "p2", slug: "two", category: "Applied AI" }),
         project({ id: "p3", slug: "three", category: "Software Engineering" }),
       ],
-      about: { lede: "", paragraphs: [], toolbox: ["TypeScript", "SQL", "React"] },
+      about: { lede: "", paragraphs: [], timeline: [], offClock: [], toolbox: ["TypeScript", "SQL", "React"] },
     };
 
     const stats = buildSiteStats(content, 4, new Date("2026-12-31T12:00:00.000Z"));
@@ -174,7 +176,7 @@ describe("stats", () => {
 
   it("handles an empty site and future days in the activity graph", () => {
     const stats = buildSiteStats(
-      { articles: [], projects: [], about: { lede: "", paragraphs: [], toolbox: [] } },
+      { articles: [], projects: [], about: { lede: "", paragraphs: [], timeline: [], offClock: [], toolbox: [] } },
       0,
       new Date("2026-12-31T12:00:00.000Z"),
     );

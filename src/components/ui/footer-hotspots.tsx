@@ -125,7 +125,9 @@ function Popover({ id, popoverId, label, anchorRef, onClose, children }: Popover
         maxHeight: pos?.maxHeight,
         visibility: pos ? "visible" : "hidden",
       }}
-      className="absolute z-30 w-[min(18rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-ink/10 bg-paper p-4 text-ink shadow-[0_22px_60px_-12px_rgba(0,0,0,0.75)]"
+      className={`absolute z-30 ${
+        id === "music" ? "w-[min(20rem,calc(100vw-2rem))]" : "w-[min(18rem,calc(100vw-2rem))]"
+      } overflow-y-auto overscroll-contain rounded-2xl border border-ink/10 bg-paper p-4 text-ink shadow-[0_22px_60px_-12px_rgba(0,0,0,0.75)]`}
     >
       {children}
       <button

@@ -5,6 +5,10 @@ import { buildVCard, vcardFilename } from "@/lib/vcard";
 
 const baseProfile = {
   ...localContent.profile,
+  email: "hello@example.com",
+  emailIsPlaceholder: true,
+  whatsapp: "+254 700 000 000",
+  whatsappIsPlaceholder: true,
   socials: [
     { label: "GitHub", href: "https://github.com/nick" },
     { label: "LinkedIn", href: null },
@@ -17,7 +21,7 @@ describe("vCard", () => {
     expect(card).toContain("BEGIN:VCARD\r\nVERSION:3.0\r\n");
     expect(card).toContain("N:Munene;Nick;;;\r\n");
     expect(card).toContain("FN:Nick Munene\r\n");
-    expect(card).toContain("TITLE:Software engineer\r\n");
+    expect(card).toContain("TITLE:Applied AI & Connected Systems Engineer\r\n");
     expect(card).toContain("URL:https://nick.example\r\n");
     expect(card).toContain("ADR;TYPE=WORK:;;;Kenya · Remote;;;;\r\n");
     expect(card).toContain("X-SOCIALPROFILE;TYPE=github:https://github.com/nick\r\n");

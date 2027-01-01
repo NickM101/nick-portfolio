@@ -207,6 +207,8 @@ export const projectInputSchema = z.object({
     .nullable(),
   facts: z.array(z.object({ label: z.string().trim().max(60), value: z.string().trim().max(300) })).max(6).default([]),
   outline: z.array(z.object({ label: z.string().trim().max(60), value: z.string().trim().max(600) })).max(6).default([]),
+  systemPath: z.array(z.object({ label: z.string().trim().max(80), value: z.string().trim().max(400) })).max(8).default([]),
+  engineeringNotes: z.array(z.object({ label: z.string().trim().max(80), value: z.string().trim().max(1200) })).max(8).default([]),
   isPlaceholder: z.boolean().default(false),
   publishedAt: z.string().trim().optional().nullable(),
   seoTitle: optionalText(70),

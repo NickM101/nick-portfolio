@@ -160,8 +160,25 @@ const aboutSchema = z.object({
     .array(z.string().trim().min(1).max(2000))
     .min(1, "Add at least one paragraph.")
     .max(12, "Use 12 paragraphs or fewer."),
+  timeline: z
+    .array(
+      z.object({
+        period: z.string().trim().max(80),
+        title: z.string().trim().min(1, "Add a title for each timeline step.").max(120),
+        body: z.string().trim().max(600),
+      }),
+    )
+    .max(20, "Use 20 timeline steps or fewer."),
+  offClock: z.array(z.string().trim().min(1).max(100)).max(12, "Use 12 off-the-clock notes or fewer."),
   toolbox: z.array(z.string().trim().min(1).max(40)).max(60, "Use 60 tools or fewer."),
 });
+
+function splitLines(value: string): string[] {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
 
 export async function saveAboutAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
@@ -171,9 +188,18 @@ export async function saveAboutAction(_previous: ActionState, formData: FormData
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
 
+  const timeline = splitLines(formString(formData, "timeline")).map((line) => {
+    const [period = "", title = "", ...body] = line.split("|").map((part) => part.trim());
+    return { period, title, body: body.join(" | ") };
+  });
+
+  const offClock = splitLines(formString(formData, "offClock"));
+
   const parsed = aboutSchema.safeParse({
     lede: formString(formData, "lede"),
     paragraphs,
+    timeline,
+    offClock,
     toolbox: splitList(formString(formData, "toolbox")),
   });
 
@@ -313,7 +339,6 @@ export async function saveContactAction(_previous: ActionState, formData: FormDa
 /* -------------------------------------------------------------------------- */
 
 const sceneSchema = z.object({
-  spotify: httpUrl,
   prints: httpUrl,
 });
 
@@ -321,7 +346,6 @@ export async function saveSceneAction(_previous: ActionState, formData: FormData
   await requireUser();
 
   const parsed = sceneSchema.safeParse({
-    spotify: formString(formData, "spotify"),
     prints: formString(formData, "prints"),
   });
   if (!parsed.success) {
@@ -329,7 +353,6 @@ export async function saveSceneAction(_previous: ActionState, formData: FormData
   }
 
   const scene: SceneLinks = {
-    spotify: parsed.data.spotify || null,
     prints: parsed.data.prints || null,
   };
 

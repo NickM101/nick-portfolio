@@ -22,6 +22,12 @@ import s from "./footer-scene.module.css";
 const ALT =
   "Line-art illustration of Nick's workshop: at a desk with code on two monitors, surrounded by shelves of books and plants, a pegboard of tools, a 3D printer, an oscilloscope and a soldering bench.";
 
+const MUSIC_VIDEO_ID = "HvNonNc5Oxg";
+const MUSIC_URL = `https://youtu.be/${MUSIC_VIDEO_ID}`;
+const MUSIC_EMBED_URL = `https://www.youtube-nocookie.com/embed/${MUSIC_VIDEO_ID}?rel=0&modestbranding=1&playsinline=1`;
+
+
+
 /* Region boxes are percentages of each source image, measured against the sketch. */
 const MONITOR_1_CLIP = "polygon(0.9569% 4.2254%,98.5646% 1.4085%,99.0431% 69.7183%,2.3923% 97.8873%)";
 const MONITOR_2_CLIP = "polygon(1.0309% 5.8333%,97.9381% 1.6667%,98.9691% 75.8333%,1.5464% 97.5000%)";
@@ -251,18 +257,35 @@ function SceneCard({
     case "music":
       return (
         <>
-          <p className={cardKicker}>On repeat</p>
-          <h3 className={cardTitle}>Studio playlist</h3>
-          <p className={cardBody}>What&apos;s playing while I build and tinker at the bench.</p>
-          {scene.spotify ? (
-            <a href={scene.spotify} target="_blank" rel="noopener noreferrer" className={cardAction}>
-              Open in Spotify <ArrowUpRight size={14} aria-hidden />
-            </a>
-          ) : (
-            <span className={cardSoon}>
-              <Clock size={13} aria-hidden /> Link coming soon
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            <span className={s.disc} aria-hidden="true" />
+            <div className="min-w-0">
+              <p className={cardKicker}>On repeat</p>
+              <h3 className={cardTitle}>Studio playlist</h3>
+            </div>
+          </div>
+          <div className="mt-3 aspect-video overflow-hidden rounded-xl border border-ink/10 bg-ink/5">
+            <iframe
+              src={MUSIC_EMBED_URL}
+              title="Studio playlist"
+              className="h-full w-full"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+          <p className="mt-2 text-[0.65rem] leading-relaxed whitespace-nowrap text-muted">
+            What&apos;s playing while I build and tinker at the bench.
+          </p>
+          <a
+            href={MUSIC_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ember hover:decoration-ember"
+          >
+            Open on YouTube <ArrowUpRight size={14} aria-hidden />
+          </a>
         </>
       );
     case "prints":

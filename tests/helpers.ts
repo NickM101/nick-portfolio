@@ -70,6 +70,8 @@ export const sampleProject = {
   repoUrl: null,
   facts: [{ label: "Stack", value: "TypeScript" }],
   outline: [{ label: "The problem", value: "Something was hard." }],
+  systemPath: [{ label: "Request", value: "A request arrives." }],
+  engineeringNotes: [{ label: "Why this approach", value: "It kept the design simple." }],
   isPlaceholder: false,
   publishedAt: "2026-02-01T10:00:00.000Z",
   seoTitle: null,

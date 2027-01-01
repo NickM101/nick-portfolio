@@ -23,7 +23,6 @@ interface SiteSceneFormProps {
 }
 
 interface SceneSnapshot {
-  spotify: string;
   prints: string;
 }
 
@@ -38,7 +37,6 @@ export function SiteSceneForm({ scene }: SiteSceneFormProps): ReactElement {
   const wizard = useWizardForm(STEPS);
   const { formRef, goTo } = wizard;
   const [snapshot, setSnapshot] = useState<SceneSnapshot>(() => ({
-    spotify: scene.spotify ?? "",
     prints: scene.prints ?? "",
   }));
 
@@ -59,7 +57,6 @@ export function SiteSceneForm({ scene }: SiteSceneFormProps): ReactElement {
       return typeof value === "string" ? value : "";
     };
     setSnapshot({
-      spotify: read("spotify"),
       prints: read("prints"),
     });
   }, [wizard.isReview, formRef]);
@@ -75,22 +72,6 @@ export function SiteSceneForm({ scene }: SiteSceneFormProps): ReactElement {
 
       <WizardPanel stepId="links" active={wizard.index === 0}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="scene-spotify" className={adminLabel}>
-              Spotify URL
-            </label>
-            <input
-              id="scene-spotify"
-              name="spotify"
-              type="url"
-              maxLength={500}
-              pattern={"https?://[^\\s]+"}
-              defaultValue={scene.spotify ?? ""}
-              placeholder="https://open.spotify.com/…"
-              className={adminInput}
-            />
-            <FieldError message={errors.spotify} />
-          </div>
           <div>
             <label htmlFor="scene-prints" className={adminLabel}>
               Prints URL
@@ -123,9 +104,6 @@ export function SiteSceneForm({ scene }: SiteSceneFormProps): ReactElement {
           <p className="mt-1.5 text-sm text-muted">Check the links below, then save the footer scene.</p>
         </header>
         <SummaryGroup title="Footer links" onEdit={() => wizard.goTo(0)}>
-          <SummaryItem label="Spotify URL" wide>
-            {notSet(snapshot.spotify)}
-          </SummaryItem>
           <SummaryItem label="Prints URL" wide>
             {notSet(snapshot.prints)}
           </SummaryItem>

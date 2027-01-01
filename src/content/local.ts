@@ -205,7 +205,7 @@ The design keeps the important promises explicit: stock is never shown as author
       timeline: "2026",
       team: "Independent project",
       liveUrl: null,
-      repoUrl: null,
+      repoUrl: "https://github.com/NickM101/jamcas-boutique",
       isPlaceholder: false,
       facts: [
         { label: "Discipline", value: "Software Engineering" },
@@ -270,7 +270,7 @@ The interesting part is the failure design. Without an Anthropic key, “What Ca
       timeline: "2026",
       team: "Independent project",
       liveUrl: null,
-      repoUrl: null,
+      repoUrl: "https://github.com/NickM101/mixcraft",
       isPlaceholder: false,
       facts: [
         { label: "Discipline", value: "Applied AI Engineering" },
@@ -335,7 +335,7 @@ The result is a reusable board and driver baseline for later connected-dashboard
       timeline: "2026",
       team: "Independent project",
       liveUrl: null,
-      repoUrl: null,
+      repoUrl: "https://github.com/NickM101/esp32-round-display",
       isPlaceholder: false,
       facts: [
         { label: "Discipline", value: "Electronics & Embedded" },

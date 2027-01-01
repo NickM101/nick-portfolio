@@ -178,3 +178,19 @@ App containers bind no host ports; Caddy is the only exposed service and obtains
 ### Hardening
 
 `next.config.ts` sends a Content-Security-Policy (with YouTube frame allowlist for the footer scene), HSTS in production, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`. Admin remains laptop-only and `noindex`. Cookies are `Secure` unless `COOKIE_INSECURE=1` is explicitly set for plain-HTTP testing.
+
+## Deploying with Coolify
+
+Use [`docker-compose.coolify.yml`](docker-compose.coolify.yml) when this app runs as a Docker Compose resource on Coolify v4. Coolify's Traefik proxy already binds ports 80 and 443, so that file contains only `app-prod` and `app-staging` (same build args, healthchecks, environment, and data volumes as `docker-compose.yml`) and publishes no host ports. Leave `docker-compose.yml` and the Caddyfile for a plain `docker compose up` host.
+
+`.env.production` and `.env.staging` stay gitignored, so they are not in Coolify's build context. Coolify skips a missing `env_file` and reads `${VAR}` references from the Compose file into its Environment Variables UI. Set those values there; never commit secret values.
+
+1. Create a Git-based Application, set the build pack to Docker Compose, and set **Docker Compose Location** to `docker-compose.coolify.yml`.
+2. After Coolify loads the file, fill Environment Variables. `PROD_ADMIN_PASSWORD` and `STAGING_ADMIN_PASSWORD` are required. Set `PROD_GMAIL_APP_PASSWORD` and `STAGING_GMAIL_APP_PASSWORD` for contact-form mail. The other `PROD_*` / `STAGING_*` keys match `.env.production.example` and `.env.staging.example`.
+3. On **Domains**, add one domain per service, port **3000**, **http** scheme (Cloudflare terminates TLS in front of the tunnel, which reaches Traefik over HTTP):
+   - `app-prod` → `http://nickmunene.dev:3000`
+   - `app-staging` → `http://staging.nickmunene.dev:3000`
+4. Disable Coolify **Redirect HTTP to HTTPS** on those domains so Traefik does not bounce the tunnel's HTTP requests.
+5. The `www` → apex redirect is handled at Cloudflare. Do not add Caddy or publish 80/443 on this resource.
+
+Deploying this resource rebuilds and restarts both services together. Coolify environment variables are resource-scoped; the `PROD_*` and `STAGING_*` prefixes keep the two apps' secrets distinct. Separate Coolify resources, one service each, give independent deploys and tighter secret isolation.

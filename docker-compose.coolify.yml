@@ -1,0 +1,76 @@
+# Coolify (v4) Docker Compose resource. Traefik already owns ports 80/443, so
+# this file has no Caddy service and publishes no host ports.
+#
+# Gitignored .env.production / .env.staging are absent from Coolify's build
+# context. Runtime secrets are ${VAR} references so they appear in Coolify's
+# Environment Variables UI. PROD_* and STAGING_* keep the two services
+# independent inside one resource (Coolify env vars are resource-scoped).
+#
+# The plain `docker compose up` flow still uses docker-compose.yml.
+
+services:
+  app-prod:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: "https://nickmunene.dev"
+        NEXT_PUBLIC_REPORT_EMAIL: "hello@nickmunene.dev"
+        NEXT_PUBLIC_ALLOW_INDEXING: "true"
+    image: nick-portfolio:production
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/portfolio.db
+      STORAGE_DIR: /app/data/uploads
+      GMAIL_USER: ${PROD_GMAIL_USER:-nickmunene101@gmail.com}
+      GMAIL_APP_PASSWORD: ${PROD_GMAIL_APP_PASSWORD:-}
+      CONTACT_NOTIFICATION_TO: ${PROD_CONTACT_NOTIFICATION_TO:-nickmunene101@gmail.com}
+      CONTACT_FROM_EMAIL: "${PROD_CONTACT_FROM_EMAIL:-Nick Munene <nickmunene101@gmail.com>}"
+      ADMIN_EMAIL: ${PROD_ADMIN_EMAIL:-nickmunene101@gmail.com}
+      ADMIN_PASSWORD: ${PROD_ADMIN_PASSWORD:?}
+      ADMIN_NAME: ${PROD_ADMIN_NAME:-Nick Munene}
+    volumes:
+      - portfolio-prod-data:/app/data
+    expose:
+      - "3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  app-staging:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: "https://staging.nickmunene.dev"
+        NEXT_PUBLIC_REPORT_EMAIL: "hello@nickmunene.dev"
+        NEXT_PUBLIC_ALLOW_INDEXING: "false"
+    image: nick-portfolio:staging
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/portfolio.db
+      STORAGE_DIR: /app/data/uploads
+      GMAIL_USER: ${STAGING_GMAIL_USER:-nickmunene101@gmail.com}
+      GMAIL_APP_PASSWORD: ${STAGING_GMAIL_APP_PASSWORD:-}
+      CONTACT_NOTIFICATION_TO: ${STAGING_CONTACT_NOTIFICATION_TO:-nickmunene101@gmail.com}
+      CONTACT_FROM_EMAIL: "${STAGING_CONTACT_FROM_EMAIL:-Nick Munene <nickmunene101@gmail.com>}"
+      ADMIN_EMAIL: ${STAGING_ADMIN_EMAIL:-nickmunene101@gmail.com}
+      ADMIN_PASSWORD: ${STAGING_ADMIN_PASSWORD:?}
+      ADMIN_NAME: ${STAGING_ADMIN_NAME:-Nick Munene}
+    volumes:
+      - portfolio-staging-data:/app/data
+    expose:
+      - "3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  portfolio-prod-data:
+  portfolio-staging-data:

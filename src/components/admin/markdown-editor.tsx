@@ -100,6 +100,8 @@ const TOOLS: ToolAction[] = [
 export interface MarkdownEditorProps {
   name: string;
   label: string;
+  /** Controlled Markdown value. When omitted the editor manages its own state. */
+  value?: string;
   defaultValue?: string;
   hint?: string;
   rows?: number;
@@ -115,6 +117,7 @@ export interface MarkdownEditorProps {
 export function MarkdownEditor({
   name,
   label,
+  value,
   defaultValue,
   hint,
   rows = 18,
@@ -124,7 +127,8 @@ export function MarkdownEditor({
   renderPreview,
   runAiAction,
 }: MarkdownEditorProps): ReactElement {
-  const [value, setValue] = useState(defaultValue ?? "");
+  const [internalValue, setInternalValue] = useState(defaultValue ?? "");
+  const current = value !== undefined ? value : internalValue;
   const [mode, setMode] = useState<ViewMode>("write");
   const [aiBusy, setAiBusy] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -134,7 +138,7 @@ export function MarkdownEditor({
   const previewId = `${id}-${name}-preview`;
 
   const update = (next: string): void => {
-    setValue(next);
+    if (value === undefined) setInternalValue(next);
     onChange?.(next);
   };
 
@@ -189,7 +193,7 @@ export function MarkdownEditor({
       active ? "bg-ink text-paper" : "text-muted hover:text-ink"
     }`;
 
-  const words = value.trim() ? value.trim().split(/\s+/).length : 0;
+  const words = current.trim() ? current.trim().split(/\s+/).length : 0;
   const minutes = Math.max(1, Math.ceil(words / 220));
 
   const editor = (
@@ -246,7 +250,7 @@ export function MarkdownEditor({
       <CodeMirror
         ref={editorRef}
         id={textareaId}
-        value={value}
+        value={current}
         onChange={update}
         height={`${Math.max(rows, 8) * 1.2}rem`}
         theme="light"
@@ -290,13 +294,13 @@ export function MarkdownEditor({
       className="min-h-48 overflow-auto rounded-xl border border-line bg-paper text-sm text-ink"
       style={{ maxHeight: `${Math.max(rows, 8) * 1.2 + 2.5}rem` }}
     >
-      {value.trim() ? (
+      {current.trim() ? (
         renderPreview ? (
-          renderPreview(value)
+          renderPreview(current)
         ) : (
           <div className="px-4 py-4 sm:px-6 sm:py-5">
             <Markdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={MARKDOWN_COMPONENTS}>
-              {value}
+              {current}
             </Markdown>
           </div>
         )
@@ -358,7 +362,7 @@ export function MarkdownEditor({
       {/* Submitted value and native validation target. */}
       <textarea
         name={name}
-        value={value}
+        value={current}
         onChange={(event) => update(event.target.value)}
         required={required}
         minLength={minLength}

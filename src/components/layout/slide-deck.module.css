@@ -1,0 +1,20 @@
+.root {
+  position: relative;
+}
+
+.slide {
+  position: relative;
+}
+
+.inner {
+  padding-top: 0;
+}
+
+.slide:first-child .inner {
+  padding-top: 4.5rem;
+}
+
+.bleed .inner,
+.slide.bleed:first-child .inner {
+  padding-top: 0;
+}

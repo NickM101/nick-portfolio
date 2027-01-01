@@ -136,12 +136,60 @@ export function WizardProgress({
   steps,
   current,
   onSelect,
+  compact = false,
 }: {
   steps: readonly WizardStep[];
   current: number;
   onSelect?: (index: number) => void;
+  /** Compact horizontal pill stepper for tight header rows. */
+  compact?: boolean;
 }): ReactElement {
   const currentStep = steps[current];
+  if (compact) {
+    return (
+      <nav aria-label="Form progress">
+        <ol className="flex items-center gap-1">
+          {steps.map((step, index) => {
+            const done = index < current;
+            const active = index === current;
+            const className = `inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border text-xs font-semibold transition ${
+              active
+                ? "border-ink bg-ink text-paper"
+                : done
+                  ? "border-ember/30 bg-ember/10 text-ember hover:border-ember/60"
+                  : "border-line bg-paper text-muted hover:border-ink/30 hover:text-ink"
+            }`;
+            const content = done ? <Check size={12} aria-hidden /> : index + 1;
+            return (
+              <li key={step.id} className="min-w-0 flex-1">
+                {onSelect ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelect(index)}
+                    aria-current={active ? "step" : undefined}
+                    aria-label={`Step ${index + 1} of ${steps.length}: ${step.title}`}
+                    title={`${index + 1}. ${step.title}`}
+                    className={`${className} w-full`}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <span
+                    aria-current={active ? "step" : undefined}
+                    aria-label={`Step ${index + 1} of ${steps.length}: ${step.title}`}
+                    title={`${index + 1}. ${step.title}`}
+                    className={`${className} w-full`}
+                  >
+                    {content}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+    );
+  }
   return (
     <nav aria-label="Form progress" className="flex items-center gap-3">
       <ol className="flex flex-1 items-center gap-1">

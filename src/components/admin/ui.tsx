@@ -11,6 +11,12 @@ export const adminButtonGhost =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition hover:border-ink/40 disabled:opacity-60";
 export const adminButtonDanger =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-ember/30 bg-ember/10 px-4 py-2 text-sm font-medium text-ember transition hover:bg-ember hover:text-paper disabled:opacity-60";
+export const adminButtonSm =
+  "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium text-paper transition hover:bg-ember disabled:cursor-wait disabled:opacity-60";
+export const adminButtonGhostSm =
+  "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink transition hover:border-ink/40 disabled:opacity-60";
+export const adminButtonDangerSm =
+  "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full border border-ember/30 bg-ember/10 px-3 py-1.5 text-xs font-medium text-ember transition hover:bg-ember hover:text-paper disabled:opacity-60";
 export const adminLink = "font-medium text-ember underline decoration-ember/30 underline-offset-2 hover:decoration-ember";
 
 const STATUS_STYLE: Record<string, string> = {

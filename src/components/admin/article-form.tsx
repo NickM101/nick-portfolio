@@ -11,13 +11,17 @@ import {
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Languages,
   LoaderCircle,
+  Maximize2,
   ShieldCheck,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import type {
   Article,
@@ -36,16 +40,13 @@ import { buildArticleJsonLd } from "@/lib/article-meta";
 import { deleteArticleAction, saveArticleAction } from "@/app/admin/actions/articles";
 import { MediaUploader } from "./media-uploader";
 import dynamic from "next/dynamic";
-import { ArticlePreview } from "./article-preview";
+import { ArticlePreview, type ArticlePreviewProps } from "./article-preview";
+import { ArticleReview, type ReadinessItem, type ReviewCardData } from "./article-review";
 import { PublishChecks } from "./publish-checks";
 import { SubmitButton } from "./submit-button";
 import {
-  SummaryGroup,
-  SummaryItem,
-  WizardActions,
   WizardPanel,
   WizardProgress,
-  WizardStepHeader,
   firstErrorStepIndex,
   notSet,
   truncate,
@@ -58,8 +59,12 @@ import {
   FormMessage,
   RequiredMark,
   RequiredNote,
+  StatusBadge,
+  adminButton,
   adminButtonDanger,
   adminButtonGhost,
+  adminButtonGhostSm,
+  adminButtonSm,
   adminCard,
   adminInput,
   adminLabel,
@@ -141,11 +146,18 @@ export function ArticleForm({
   saved = false,
   authors,
   profile,
+  pageEyebrow,
+  pageTitle,
+  pageSubtitle,
 }: {
   article?: Article | null;
   saved?: boolean;
   authors: ArticleAuthor[];
   profile: Profile;
+  pageEyebrow?: string;
+  /** Page heading shown in the form header row alongside the stepper and assistant. */
+  pageTitle?: string;
+  pageSubtitle?: string;
 }): ReactElement {
   const [state, action] = useActionState<ActionState, FormData>(saveArticleAction, initialActionState);
 
@@ -207,22 +219,25 @@ export function ArticleForm({
   const [audit, setAudit] = useState<AuditResult | null>(null);
   const [targetLocale, setTargetLocale] = useState("fr-FR");
   const [translation, setTranslation] = useState<TranslationResult | null>(null);
+  const [draftNotes, setDraftNotes] = useState("");
+  const [bodyFullscreen, setBodyFullscreen] = useState(false);
 
   const isEdit = Boolean(article);
+  const simpleWorkflow = authors.length <= 1;
   const steps = useMemo<WizardStep[]>(
     () => [
-      { id: "basics", title: "Basics" },
-      { id: "summary", title: "Summary & tags" },
-      { id: "body", title: "Body" },
-      { id: "media", title: "Media" },
-      { id: "governance", title: "Governance & workflow" },
-      { id: "compliance", title: "Ownership & compliance" },
-      { id: "seo", title: "SEO & social" },
-      { id: "schema", title: "Structured data" },
-      { id: "localization", title: "Localization" },
-      { id: "review", title: isEdit ? "Review & save" : "Review & create" },
+      { id: "basics", title: "Basics", description: "Headline, URL and the core classification for this article." },
+      { id: "summary", title: "Summary & tags", description: "The short summary, tags and featured placement used across the site." },
+      { id: "body", title: "Body", description: "Write in Markdown with a live public preview. Open full-page mode for more room." },
+      { id: "media", title: "Media", description: "Hero image, captions and optional supporting media." },
+      { id: "governance", title: "Governance & workflow", description: simpleWorkflow ? "Choose a status and publish time." : "Lifecycle state, publishing window and sign-off details." },
+      { id: "compliance", title: "Ownership & compliance", description: "Author attribution, disclosures and jurisdiction notes." },
+      { id: "seo", title: "SEO & social", description: "Search metadata, robots directives and social sharing previews." },
+      { id: "schema", title: "Structured data", description: "Schema.org type, entities and the generated JSON-LD preview." },
+      { id: "localization", title: "Localization", description: "Locale, translation grouping and machine translation tools." },
+      { id: "review", title: isEdit ? "Review & save" : "Review & create", description: "Check readiness, review each section and confirm before saving." },
     ],
-    [isEdit],
+    [isEdit, simpleWorkflow],
   );
   const wizard = useWizardForm(steps);
   const { formRef, goTo, isReview } = wizard;
@@ -234,6 +249,20 @@ export function ArticleForm({
     const index = firstErrorStepIndex(formRef.current, state.fieldErrors, steps);
     if (index >= 0) goTo(index);
   }, [state, formRef, goTo, steps]);
+
+  useEffect(() => {
+    if (!bodyFullscreen) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") setBodyFullscreen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [bodyFullscreen]);
 
   const onTitleChange = (value: string): void => {
     setTitle(value);
@@ -259,6 +288,7 @@ export function ArticleForm({
     body,
     excerpt,
     topic,
+    notes: draftNotes,
     tags: parseList(tags),
     locale,
     contentType,
@@ -321,6 +351,18 @@ export function ArticleForm({
     setSchemaType(result.schemaType);
     setAlternativeHeadline(result.alternativeHeadline ?? "");
     setAiNotice("Metadata generated from the title and body. Review the fields before saving.");
+  };
+
+  const generateDraft = async (): Promise<void> => {
+    if (title.trim().length < 3) {
+      setAiError("Add a title (at least 3 characters) before asking the assistant to draft.");
+      setAiNotice(null);
+      return;
+    }
+    const result = await runAssistant<{ body: string }>("draft");
+    if (!result) return;
+    setBody(result.body);
+    setAiNotice("Draft body generated from your title and notes. Review and edit it before saving.");
   };
 
   const runAudit = async (): Promise<void> => {
@@ -459,46 +501,334 @@ export function ArticleForm({
 
   const jsonLdText = useMemo(() => JSON.stringify(jsonLdPreview, null, 2), [jsonLdPreview]);
 
+  const simpleWorkflowValues = ["draft", "scheduled", "published", "archived"];
+  const simpleWorkflowOptions = WORKFLOW_OPTIONS.filter((option) => simpleWorkflowValues.includes(option.value));
+  const workflowOptions =
+    simpleWorkflow && !simpleWorkflowOptions.some((option) => option.value === workflowState)
+      ? [...WORKFLOW_OPTIONS.filter((option) => option.value === workflowState), ...simpleWorkflowOptions]
+      : simpleWorkflow
+        ? simpleWorkflowOptions
+        : WORKFLOW_OPTIONS;
+  const needsApproval = workflowState === "scheduled" || workflowState === "published";
+  const effectiveReviewerId = reviewerId.trim() || (simpleWorkflow ? authorId || "owner" : "");
+  const effectiveApprovedAt = approvedAt || (simpleWorkflow && needsApproval ? nowLocal() : "");
+
+  const previewProps: ArticlePreviewProps = {
+    title,
+    topic,
+    excerpt,
+    body,
+    coverUrl,
+    coverAlt,
+    caption: heroCaption,
+    credit: heroCredit,
+    tags: parseList(tags),
+    locale,
+    contentType,
+    disclosureType,
+    forwardLooking,
+    machineTranslated,
+    authorName,
+    publishedAt,
+  };
+
+  const stateLabel = WORKFLOW_OPTIONS.find((option) => option.value === workflowState)?.label ?? workflowState;
+  const reviewCards: ReviewCardData[] = [
+    {
+      id: "basics",
+      title: "Basics",
+      stepIndex: 0,
+      complete: title.trim().length >= 3 && slug.trim().length >= 2 && topic.trim().length >= 2,
+      items: [
+        { label: "Title", value: notSet(title) },
+        {
+          label: "Slug",
+          value: slug.trim() ? (
+            <>
+              <span className="font-mono">{slug}</span>
+              <span className="text-muted"> · /writing/{slug}</span>
+            </>
+          ) : (
+            notSet(slug)
+          ),
+        },
+        { label: "Topic", value: notSet(topic) },
+        { label: "Group", value: group === "digital" ? "Digital" : "Systems" },
+        { label: "Type", value: contentType },
+      ],
+    },
+    {
+      id: "summary",
+      title: "Summary & tags",
+      stepIndex: 1,
+      complete: excerpt.trim().length >= 10,
+      items: [
+        { label: "Excerpt", value: notSet(truncate(excerpt, 180)) },
+        { label: "Tags", value: notSet(tags) },
+        { label: "Featured", value: featured ? "Yes" : "No" },
+      ],
+    },
+    {
+      id: "body",
+      title: "Body",
+      stepIndex: 2,
+      complete: body.trim().length >= 20,
+      items: [
+        {
+          label: "Draft",
+          value: body.trim() ? (
+            <>
+              {truncate(body, 170)}
+              <span className="mt-1 block text-muted">
+                {wordCount(body)} words · {body.trim().length} characters
+              </span>
+            </>
+          ) : (
+            notSet(body)
+          ),
+        },
+      ],
+    },
+    {
+      id: "media",
+      title: "Media",
+      stepIndex: 3,
+      complete: !coverUrl.trim() || Boolean(coverAlt.trim()),
+      items: [
+        { label: "Hero image", value: notSet(coverUrl) },
+        { label: "Alt text", value: notSet(coverAlt) },
+        { label: "Caption", value: notSet(heroCaption) },
+        { label: "Credit", value: notSet(heroCredit) },
+      ],
+    },
+    {
+      id: "governance",
+      title: "Governance & workflow",
+      stepIndex: 4,
+      complete: !needsApproval || simpleWorkflow || Boolean(reviewerId.trim() && approvedAt),
+      items: [
+        { label: "State", value: stateLabel },
+        { label: "Publish at", value: notSet(publishedAt) },
+        ...(simpleWorkflow
+          ? []
+          : [
+              { label: "Embargo", value: notSet(embargoUntil) },
+              { label: "Expires", value: notSet(expiresAt) },
+              { label: "Reviewer", value: notSet(reviewerId) },
+              { label: "Approved", value: notSet(approvedAt) },
+            ]),
+        ...(simpleWorkflow
+          ? [{ label: "Approval", value: needsApproval ? "Recorded automatically (single author)" : "Not required" }]
+          : [{ label: "Approval notes", value: notSet(truncate(approvalNotes, 120)) }]),
+      ],
+    },
+    {
+      id: "compliance",
+      title: "Ownership & compliance",
+      stepIndex: 5,
+      complete: Boolean(authorId.trim() && locale.trim()),
+      items: [
+        { label: "Author", value: notSet(authorName) },
+        { label: "Disclosure", value: disclosureType.replace("_", " ") },
+        { label: "Forward-looking", value: forwardLooking ? "Yes" : "No" },
+        { label: "Business unit", value: notSet(businessUnit) },
+        { label: "Region", value: notSet(region) },
+        { label: "Jurisdiction restrictions", value: notSet(jurisdictionRestrictions) },
+      ],
+    },
+    {
+      id: "seo",
+      title: "SEO & social",
+      stepIndex: 6,
+      complete: Boolean((seoTitle.trim() || title.trim()) && (seoDescription.trim() || excerpt.trim())),
+      items: [
+        { label: "SEO title", value: notSet(seoTitle) },
+        { label: "Meta description", value: notSet(truncate(seoDescription, 160)) },
+        { label: "Canonical", value: notSet(canonicalUrl || `/writing/${slug}`) },
+        { label: "OG title", value: notSet(ogTitle) },
+        { label: "Twitter card", value: twitterCard },
+        { label: "Keywords", value: notSet(seoKeywords) },
+      ],
+    },
+    {
+      id: "schema",
+      title: "Structured data",
+      stepIndex: 7,
+      complete: true,
+      items: [
+        { label: "Schema type", value: schemaType },
+        { label: "Alternative headline", value: notSet(alternativeHeadline) },
+        { label: "About entities", value: notSet(aboutEntities) },
+        { label: "Mentions", value: notSet(mentionsEntities) },
+        { label: "Publisher", value: notSet(publisherName) },
+      ],
+    },
+    {
+      id: "localization",
+      title: "Localization",
+      stepIndex: 8,
+      complete: Boolean(locale.trim()),
+      items: [
+        { label: "Locale", value: locale || "en-US" },
+        { label: "Translation group", value: notSet(translationGroupId) },
+        { label: "Machine translated", value: machineTranslated ? "Yes" : "No" },
+      ],
+    },
+  ];
+
+  const readiness: ReadinessItem[] = [
+    {
+      label: "Title & URL",
+      ready: title.trim().length >= 3 && slug.trim().length >= 2,
+      hint: title.trim() ? `/writing/${slug || "…"}` : "Add a headline and slug",
+    },
+    {
+      label: "Topic & type",
+      ready: topic.trim().length >= 2,
+      hint: topic.trim() ? `${topic} · ${contentType}` : "Choose a topic",
+    },
+    {
+      label: "Excerpt",
+      ready: excerpt.trim().length >= 10,
+      hint: excerpt.trim() ? `${excerpt.trim().length} characters` : "Add a short summary",
+    },
+    {
+      label: "Body",
+      ready: body.trim().length >= 20,
+      hint: body.trim() ? `${wordCount(body)} words` : "Draft or write the Markdown body",
+    },
+    {
+      label: "Author & locale",
+      ready: Boolean(authorId.trim() && locale.trim()),
+      hint: `${authorName}/${locale || "en-US"}`,
+    },
+    {
+      label: "Publishing workflow",
+      ready: !needsApproval || simpleWorkflow || Boolean(reviewerId.trim() && approvedAt),
+      hint: simpleWorkflow
+        ? needsApproval
+          ? "Sign-off recorded automatically"
+          : `${stateLabel} · no sign-off needed`
+        : needsApproval
+          ? reviewerId.trim() && approvedAt
+            ? `Reviewer ${reviewerId}`
+            : "Reviewer sign-off required to publish"
+          : `${stateLabel}`,
+    },
+    {
+      label: "SEO basics",
+      ready: Boolean((seoTitle.trim() || title.trim()) && (seoDescription.trim() || excerpt.trim())),
+      hint: seoTitle.trim() || seoDescription.trim() ? "Search metadata present" : "Falls back to title and excerpt",
+    },
+    {
+      label: "Media",
+      ready: !coverUrl.trim() || Boolean(coverAlt.trim()),
+      hint: coverUrl.trim() ? (coverAlt.trim() ? "Alt text set" : "Add cover alt text") : "Optional",
+    },
+  ];
+
   return (
     <>
-      <div className={adminCard}>
-        <form ref={formRef} action={action} noValidate onChange={onFormChange} className="space-y-4">
-          {article ? <input type="hidden" name="id" value={article.id} /> : null}
+      <form ref={formRef} action={action} noValidate onChange={onFormChange} className="space-y-3">
+        {article ? <input type="hidden" name="id" value={article.id} /> : null}
 
-          <FormMessage error={state.error} success={successMessage} />
-          <RequiredNote />
+        <header className="rounded-2xl border border-line bg-card px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <div className="flex min-w-0 items-center gap-2">
+              {pageEyebrow ? <span className="label shrink-0 text-ember">{pageEyebrow}</span> : null}
+              {pageEyebrow ? <span aria-hidden className="size-1 shrink-0 rounded-full bg-muted/60" /> : null}
+              <h1 className="display truncate text-base sm:text-lg">
+                {pageTitle ?? (isEdit ? "Edit article" : "New article")}
+              </h1>
+            </div>
+            {pageSubtitle ? <p className="min-w-0 truncate text-xs text-muted">{pageSubtitle}</p> : null}
+          </div>
 
-          <section aria-label="Writing assistant" className="rounded-xl border border-line bg-paper/60 p-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="label mr-1 inline-flex items-center gap-1.5 text-ember">
-                <Sparkles size={13} aria-hidden /> Assistant
-              </span>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div className="min-w-0">
+              <p className="label text-ember">
+                Step {isReview ? steps.length : wizard.index + 1} of {steps.length}
+              </p>
+              <div className="mt-0.5 flex flex-col">
+                <h2 className="display text-2xl sm:text-[1.7rem]">
+                  {isReview ? (isEdit ? "Review & save" : "Review & create") : wizard.current?.title}
+                </h2>
+                {!isReview && wizard.current?.description ? (
+                  <p className="mt-0.5 text-sm text-muted">{wizard.current.description}</p>
+                ) : null}
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Writing assistant"
+              className="flex flex-wrap items-center gap-1.5"
+            >
               <button
                 type="button"
-                onClick={generateMetadata}
+                onClick={() => void generateDraft()}
                 disabled={aiBusy !== null}
-                className={adminButtonGhost}
+                title="Draft a full Markdown body from the title and notes"
+                className={adminButtonGhostSm}
               >
-                {aiBusy === "metadata" ? <LoaderCircle size={14} aria-hidden className="animate-spin" /> : <Sparkles size={14} aria-hidden />}
-                Auto-fill metadata
+                {aiBusy === "draft" ? (
+                  <LoaderCircle size={13} aria-hidden className="animate-spin" />
+                ) : (
+                  <Sparkles size={13} aria-hidden />
+                )}
+                Draft with AI
               </button>
-              <button type="button" onClick={runAudit} disabled={aiBusy !== null} className={adminButtonGhost}>
-                {aiBusy === "audit" ? <LoaderCircle size={14} aria-hidden className="animate-spin" /> : <ShieldCheck size={14} aria-hidden />}
-                Audit SEO & compliance
+              <button
+                type="button"
+                onClick={() => void generateMetadata()}
+                disabled={aiBusy !== null}
+                title="Auto-fill topic, slug, excerpt, tags and SEO fields"
+                className={adminButtonGhostSm}
+              >
+                {aiBusy === "metadata" ? (
+                  <LoaderCircle size={13} aria-hidden className="animate-spin" />
+                ) : (
+                  <Sparkles size={13} aria-hidden />
+                )}
+                Auto-fill
+              </button>
+              <button
+                type="button"
+                onClick={() => void runAudit()}
+                disabled={aiBusy !== null}
+                title="Audit SEO, accessibility and compliance"
+                className={adminButtonGhostSm}
+              >
+                {aiBusy === "audit" ? (
+                  <LoaderCircle size={13} aria-hidden className="animate-spin" />
+                ) : (
+                  <ShieldCheck size={13} aria-hidden />
+                )}
+                Audit
               </button>
             </div>
+          </div>
+          <div className="mt-2.5 border-t border-line pt-2.5">
+            <WizardProgress steps={steps} current={wizard.index} onSelect={goTo} compact />
+          </div>
+        </header>
+
+        <FormMessage error={state.error} success={successMessage} />
+
+        {aiError || aiNotice || audit ? (
+          <section aria-label="Assistant result" className="rounded-xl border border-line bg-card p-3">
             {aiError ? (
-              <p role="alert" className="mt-2 text-xs text-ember">
+              <p role="alert" className="text-xs text-ember">
                 {aiError}
               </p>
             ) : null}
             {aiNotice ? (
-              <p role="status" className="mt-2 text-xs text-forest">
+              <p role="status" className="text-xs text-forest">
                 {aiNotice}
               </p>
             ) : null}
             {audit ? (
-              <div className="mt-2 rounded-lg border border-line bg-card p-3">
+              <div className="mt-2 rounded-lg border border-line bg-paper/60 p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                     {audit.score >= 90 ? (
@@ -508,7 +838,11 @@ export function ArticleForm({
                     )}
                     Editorial score {audit.score}/100
                   </span>
-                  <button type="button" onClick={() => setAudit(null)} className="ml-auto text-xs text-muted hover:text-ember">
+                  <button
+                    type="button"
+                    onClick={() => setAudit(null)}
+                    className="ml-auto text-xs text-muted hover:text-ember"
+                  >
                     Dismiss
                   </button>
                 </div>
@@ -537,14 +871,12 @@ export function ArticleForm({
               </div>
             ) : null}
           </section>
+        ) : null}
 
-          <WizardProgress steps={steps} current={wizard.index} onSelect={goTo} />
-
-          {!isReview && wizard.current ? (
-            <WizardStepHeader step={wizard.current} index={wizard.index} total={steps.length} />
-          ) : null}
-
-          <WizardPanel stepId="basics" active={wizard.index === 0}>
+        <div className={adminCard}>
+          <RequiredNote />
+          <div className="mt-3 space-y-4 pb-4">
+        <WizardPanel stepId="basics" active={wizard.index === 0}>
             <div>
               <label htmlFor="title" className={adminLabel}>
                 Title
@@ -705,37 +1037,75 @@ export function ArticleForm({
           </WizardPanel>
 
           <WizardPanel stepId="body" active={wizard.index === 2}>
-            <MarkdownEditor
-              name="body"
-              label="Body"
-              defaultValue={article?.body ?? ""}
-              rows={11}
-              required
-              minLength={20}
-              onChange={setBody}
-              runAiAction={runEditorAi}
-              hint="Markdown with GFM tables, task lists and syntax-highlighted code blocks. Raw HTML is not rendered. Use Split or Preview to see the public book layout before saving."
-              renderPreview={(value) => (
-                <ArticlePreview
-                  title={title}
-                  topic={topic}
-                  excerpt={excerpt}
-                  body={value}
-                  coverUrl={coverUrl}
-                  coverAlt={coverAlt}
-                  caption={heroCaption}
-                  credit={heroCredit}
-                  tags={parseList(tags)}
-                  locale={locale}
-                  contentType={contentType}
-                  disclosureType={disclosureType}
-                  forwardLooking={forwardLooking}
-                  machineTranslated={machineTranslated}
-                  authorName={authorName}
-                  publishedAt={publishedAt}
-                />
-              )}
-            />
+            <div className="rounded-xl border border-line bg-paper/50 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="label flex items-center gap-1.5 text-ember">
+                  <Sparkles size={13} aria-hidden /> Draft with AI
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void generateDraft()}
+                    disabled={aiBusy !== null}
+                    className={adminButtonGhostSm}
+                  >
+                    {aiBusy === "draft" ? (
+                      <LoaderCircle size={13} aria-hidden className="animate-spin" />
+                    ) : (
+                      <Sparkles size={13} aria-hidden />
+                    )}
+                    Draft article
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBodyFullscreen(true)}
+                    className={adminButtonGhostSm}
+                  >
+                    <Maximize2 size={13} aria-hidden /> Full-page mode
+                  </button>
+                </div>
+              </div>
+              <label htmlFor="draftNotes" className={`${adminLabel} mt-2.5`}>
+                Outline or notes (optional)
+              </label>
+              <textarea
+                id="draftNotes"
+                rows={2}
+                value={draftNotes}
+                onChange={(event) => setDraftNotes(event.target.value)}
+                placeholder="Key points, sections, examples or angle for the draft…"
+                className={adminTextarea}
+              />
+              <p className="mt-1.5 text-xs text-muted">
+                Generates a full Markdown body from the title, excerpt, topic and notes. Nothing is saved until you submit.
+              </p>
+            </div>
+
+            {bodyFullscreen ? (
+              <div className="rounded-xl border border-dashed border-line bg-paper/50 p-4 text-sm text-muted">
+                Editing in full-page mode.{" "}
+                <button
+                  type="button"
+                  onClick={() => setBodyFullscreen(false)}
+                  className="font-medium text-ember underline decoration-ember/30 underline-offset-2 hover:decoration-ember"
+                >
+                  Return to inline editor
+                </button>
+              </div>
+            ) : (
+              <MarkdownEditor
+                name="body"
+                label="Body"
+                value={body}
+                rows={11}
+                required
+                minLength={20}
+                onChange={setBody}
+                runAiAction={runEditorAi}
+                hint="Markdown with GFM tables, task lists and syntax-highlighted code blocks. Raw HTML is not rendered. Use Split or Preview to see the public book layout before saving."
+                renderPreview={(value) => <ArticlePreview {...previewProps} body={value} />}
+              />
+            )}
             <FieldError message={firstError(errors, "body")} />
           </WizardPanel>
 
@@ -803,10 +1173,16 @@ export function ArticleForm({
           </WizardPanel>
 
           <WizardPanel stepId="governance" active={wizard.index === 4}>
+            {simpleWorkflow ? (
+              <p className="rounded-xl border border-line bg-paper/50 px-3 py-2 text-xs text-muted">
+                Single-author workspace: legal review, exec approval and reviewer sign-off fields are simplified.
+                Publishing and scheduling record your sign-off automatically.
+              </p>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="workflowState" className={adminLabel}>
-                  Lifecycle state
+                  {simpleWorkflow ? "Status" : "Lifecycle state"}
                   <RequiredMark />
                 </label>
                 <select
@@ -817,14 +1193,16 @@ export function ArticleForm({
                   required
                   className={adminInput}
                 >
-                  {WORKFLOW_OPTIONS.map((option) => (
+                  {workflowOptions.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
                 </select>
                 <p className="mt-1.5 text-xs text-muted">
-                  Scheduled and published require reviewer sign-off and approval time.
+                  {simpleWorkflow
+                    ? "Choose draft, scheduled, published or archived."
+                    : "Scheduled and published require reviewer sign-off and approval time."}
                 </p>
                 <FieldError message={errors?.workflowState} />
                 <FieldError message={errors?.status} />
@@ -844,109 +1222,125 @@ export function ArticleForm({
                 <p className="mt-1.5 text-xs text-muted">Used for scheduled and published articles.</p>
                 <FieldError message={errors?.publishedAt} />
               </div>
-              <div>
-                <label htmlFor="embargoUntil" className={adminLabel}>
-                  Embargo until
-                </label>
-                <input
-                  id="embargoUntil"
-                  name="embargoUntil"
-                  type="datetime-local"
-                  value={embargoUntil}
-                  onChange={(event) => setEmbargoUntil(event.target.value)}
-                  className={adminInput}
-                />
-                <FieldError message={errors?.embargoUntil} />
-              </div>
-              <div>
-                <label htmlFor="expiresAt" className={adminLabel}>
-                  Expires at
-                </label>
-                <input
-                  id="expiresAt"
-                  name="expiresAt"
-                  type="datetime-local"
-                  value={expiresAt}
-                  onChange={(event) => setExpiresAt(event.target.value)}
-                  className={adminInput}
-                />
-                <p className="mt-1.5 text-xs text-muted">Expired articles are hidden from the public site automatically.</p>
-                <FieldError message={errors?.expiresAt} />
-              </div>
+              {simpleWorkflow ? (
+                <>
+                  {/* Preserve advanced values without cluttering the single-author workflow. */}
+                  <input type="hidden" name="embargoUntil" value={embargoUntil} />
+                  <input type="hidden" name="expiresAt" value={expiresAt} />
+                  <input type="hidden" name="lastReviewedAt" value={lastReviewedAt} />
+                  <input type="hidden" name="approvalNotes" value={approvalNotes} />
+                  <input type="hidden" name="reviewerId" value={effectiveReviewerId} />
+                  <input type="hidden" name="approvedAt" value={effectiveApprovedAt} />
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="embargoUntil" className={adminLabel}>
+                      Embargo until
+                    </label>
+                    <input
+                      id="embargoUntil"
+                      name="embargoUntil"
+                      type="datetime-local"
+                      value={embargoUntil}
+                      onChange={(event) => setEmbargoUntil(event.target.value)}
+                      className={adminInput}
+                    />
+                    <FieldError message={errors?.embargoUntil} />
+                  </div>
+                  <div>
+                    <label htmlFor="expiresAt" className={adminLabel}>
+                      Expires at
+                    </label>
+                    <input
+                      id="expiresAt"
+                      name="expiresAt"
+                      type="datetime-local"
+                      value={expiresAt}
+                      onChange={(event) => setExpiresAt(event.target.value)}
+                      className={adminInput}
+                    />
+                    <p className="mt-1.5 text-xs text-muted">Expired articles are hidden from the public site automatically.</p>
+                    <FieldError message={errors?.expiresAt} />
+                  </div>
+                </>
+              )}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="reviewerId" className={adminLabel}>
-                  Reviewer
-                </label>
-                <input
-                  id="reviewerId"
-                  name="reviewerId"
-                  type="text"
-                  value={reviewerId}
-                  onChange={(event) => setReviewerId(event.target.value)}
-                  placeholder="Reviewer name or ID"
-                  className={adminInput}
-                />
-                <FieldError message={errors?.reviewerId} />
-              </div>
-              <div>
-                <label htmlFor="approvedAt" className={adminLabel}>
-                  Approved at
-                </label>
-                <div className="flex gap-2">
+            {!simpleWorkflow ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="reviewerId" className={adminLabel}>
+                    Reviewer
+                  </label>
                   <input
-                    id="approvedAt"
-                    name="approvedAt"
-                    type="datetime-local"
-                    value={approvedAt}
-                    onChange={(event) => setApprovedAt(event.target.value)}
+                    id="reviewerId"
+                    name="reviewerId"
+                    type="text"
+                    value={reviewerId}
+                    onChange={(event) => setReviewerId(event.target.value)}
+                    placeholder="Reviewer name or ID"
                     className={adminInput}
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!reviewerId.trim()) setReviewerId("owner");
-                      setApprovedAt(nowLocal());
-                    }}
-                    className={`${adminButtonGhost} shrink-0`}
-                  >
-                    Approve now
-                  </button>
+                  <FieldError message={errors?.reviewerId} />
                 </div>
-                <FieldError message={errors?.approvedAt} />
+                <div>
+                  <label htmlFor="approvedAt" className={adminLabel}>
+                    Approved at
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="approvedAt"
+                      name="approvedAt"
+                      type="datetime-local"
+                      value={approvedAt}
+                      onChange={(event) => setApprovedAt(event.target.value)}
+                      className={adminInput}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!reviewerId.trim()) setReviewerId("owner");
+                        setApprovedAt(nowLocal());
+                      }}
+                      className={`${adminButtonGhost} shrink-0`}
+                    >
+                      Approve now
+                    </button>
+                  </div>
+                  <FieldError message={errors?.approvedAt} />
+                </div>
+                <div>
+                  <label htmlFor="lastReviewedAt" className={adminLabel}>
+                    Last reviewed at
+                  </label>
+                  <input
+                    id="lastReviewedAt"
+                    name="lastReviewedAt"
+                    type="datetime-local"
+                    value={lastReviewedAt}
+                    onChange={(event) => setLastReviewedAt(event.target.value)}
+                    className={adminInput}
+                  />
+                  <FieldError message={errors?.lastReviewedAt} />
+                </div>
+                <div>
+                  <label htmlFor="approvalNotes" className={adminLabel}>
+                    Approval notes
+                  </label>
+                  <input
+                    id="approvalNotes"
+                    name="approvalNotes"
+                    type="text"
+                    value={approvalNotes}
+                    onChange={(event) => setApprovalNotes(event.target.value)}
+                    maxLength={2000}
+                    placeholder="Optional sign-off notes"
+                    className={adminInput}
+                  />
+                  <FieldError message={errors?.approvalNotes} />
+                </div>
               </div>
-              <div>
-                <label htmlFor="lastReviewedAt" className={adminLabel}>
-                  Last reviewed at
-                </label>
-                <input
-                  id="lastReviewedAt"
-                  name="lastReviewedAt"
-                  type="datetime-local"
-                  value={lastReviewedAt}
-                  onChange={(event) => setLastReviewedAt(event.target.value)}
-                  className={adminInput}
-                />
-                <FieldError message={errors?.lastReviewedAt} />
-              </div>
-              <div>
-                <label htmlFor="approvalNotes" className={adminLabel}>
-                  Approval notes
-                </label>
-                <input
-                  id="approvalNotes"
-                  name="approvalNotes"
-                  type="text"
-                  value={approvalNotes}
-                  onChange={(event) => setApprovalNotes(event.target.value)}
-                  maxLength={2000}
-                  placeholder="Optional sign-off notes"
-                  className={adminInput}
-                />
-                <FieldError message={errors?.approvalNotes} />
-              </div>
-            </div>
+            ) : null}
           </WizardPanel>
 
           <WizardPanel stepId="compliance" active={wizard.index === 5}>
@@ -1445,116 +1839,114 @@ export function ArticleForm({
           </WizardPanel>
 
           <WizardPanel stepId="review" active={isReview}>
-            <header>
-              <h2 className="display text-xl">{isEdit ? "Review & save" : "Review & create"}</h2>
-            </header>
-            <div className="grid gap-2 xl:grid-cols-2 [&_dl]:xl:grid-cols-2">
-              <SummaryGroup title="Basics" onEdit={() => goTo(0)}>
-                <SummaryItem label="Title">{notSet(title)}</SummaryItem>
-                <SummaryItem label="Slug">
-                  {slug.trim() ? (
-                    <>
-                      <span className="font-mono">{slug}</span>
-                      <span className="text-muted"> · /writing/{slug}</span>
-                    </>
-                  ) : (
-                    notSet(slug)
-                  )}
-                </SummaryItem>
-                <SummaryItem label="Topic">{notSet(topic)}</SummaryItem>
-                <SummaryItem label="Group">{group === "digital" ? "Digital" : "Systems"}</SummaryItem>
-                <SummaryItem label="Type">{contentType}</SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="Summary" onEdit={() => goTo(1)}>
-                <SummaryItem label="Excerpt" wide>
-                  {notSet(truncate(excerpt, 150))}
-                </SummaryItem>
-                <SummaryItem label="Tags" wide>
-                  {notSet(tags)}
-                </SummaryItem>
-                <SummaryItem label="Featured">{featured ? "Yes" : "No"}</SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="Body" onEdit={() => goTo(2)}>
-                <SummaryItem label="Body" wide>
-                  {body.trim() ? (
-                    <>
-                      <span className="block">{truncate(body, 140)}</span>
-                      <span className="mt-1 block text-xs text-muted">
-                        {wordCount(body)} words · {body.trim().length} characters
-                      </span>
-                    </>
-                  ) : (
-                    notSet(body)
-                  )}
-                </SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="Media" onEdit={() => goTo(3)}>
-                <SummaryItem label="Hero image" wide>{notSet(coverUrl)}</SummaryItem>
-                <SummaryItem label="Alt text" wide>{notSet(coverAlt)}</SummaryItem>
-                <SummaryItem label="Caption" wide>{notSet(heroCaption)}</SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="Governance" onEdit={() => goTo(4)}>
-                <SummaryItem label="State">{workflowState}</SummaryItem>
-                <SummaryItem label="Publish at">{notSet(publishedAt)}</SummaryItem>
-                <SummaryItem label="Embargo">{notSet(embargoUntil)}</SummaryItem>
-                <SummaryItem label="Expires">{notSet(expiresAt)}</SummaryItem>
-                <SummaryItem label="Reviewer">{notSet(reviewerId)}</SummaryItem>
-                <SummaryItem label="Approved">{notSet(approvedAt)}</SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="Compliance" onEdit={() => goTo(5)}>
-                <SummaryItem label="Author">{notSet(authorName)}</SummaryItem>
-                <SummaryItem label="Disclosure">{disclosureType}</SummaryItem>
-                <SummaryItem label="Forward-looking">{forwardLooking ? "Yes" : "No"}</SummaryItem>
-                <SummaryItem label="Business unit">{notSet(businessUnit)}</SummaryItem>
-                <SummaryItem label="Region">{notSet(region)}</SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="SEO & social" onEdit={() => goTo(6)}>
-                <SummaryItem label="SEO title" wide>{notSet(seoTitle)}</SummaryItem>
-                <SummaryItem label="Meta description" wide>{notSet(truncate(seoDescription, 140))}</SummaryItem>
-                <SummaryItem label="Canonical" wide>{notSet(canonicalUrl || `/writing/${slug}`)}</SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="Structured data" onEdit={() => goTo(7)}>
-                <SummaryItem label="Type">{schemaType}</SummaryItem>
-                <SummaryItem label="Alternative headline" wide>{notSet(alternativeHeadline)}</SummaryItem>
-                <SummaryItem label="About" wide>{notSet(aboutEntities)}</SummaryItem>
-              </SummaryGroup>
-
-              <SummaryGroup title="Localization" onEdit={() => goTo(8)}>
-                <SummaryItem label="Locale">{locale}</SummaryItem>
-                <SummaryItem label="Translation group" wide>{notSet(translationGroupId)}</SummaryItem>
-                <SummaryItem label="Machine translated">{machineTranslated ? "Yes" : "No"}</SummaryItem>
-              </SummaryGroup>
-            </div>
+            <ArticleReview
+              heading={isEdit ? "Review & save" : "Review & create"}
+              description={
+                isEdit
+                  ? "Check readiness and each section before saving your changes."
+                  : "Check readiness and each section before creating the article."
+              }
+              cards={reviewCards}
+              readiness={readiness}
+              preview={previewProps}
+              onEdit={goTo}
+            />
           </WizardPanel>
+        </div>
 
-          <WizardActions
-            canBack={wizard.index > 0}
-            onBack={wizard.back}
-            onNext={wizard.next}
-            isReview={isReview}
-            submitLabel={isEdit ? "Save changes" : "Create article"}
-            pendingLabel="Saving…"
-          />
-        </form>
-      </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <div className="flex items-center gap-2">
+              {wizard.index > 0 ? (
+                <button type="button" onClick={wizard.back} className={adminButtonGhost}>
+                  <ArrowLeft size={15} aria-hidden /> Back
+                </button>
+              ) : null}
+              <Link href="/admin/writing" className={adminButtonGhost}>
+                Back to writing
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {article && (article.status === "published" || article.status === "scheduled") ? (
+                <Link href={`/writing/${article.slug}`} target="_blank" rel="noreferrer" className={adminButtonGhost}>
+                  View live <ArrowUpRight size={14} aria-hidden />
+                </Link>
+              ) : null}
+              {isReview ? (
+                <SubmitButton className={adminButton} pendingLabel="Saving…">
+                  {isEdit ? "Save changes" : "Create article"}
+                </SubmitButton>
+              ) : (
+                <button type="button" onClick={wizard.next} className={adminButton}>
+                  Continue <ArrowRight size={15} aria-hidden />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Link href="/admin/writing" className={adminButtonGhost}>
-          Back to writing
-        </Link>
-        {article && (article.status === "published" || article.status === "scheduled") ? (
-          <Link href={`/writing/${article.slug}`} target="_blank" rel="noreferrer" className={adminButtonGhost}>
-            View live <ArrowUpRight size={14} aria-hidden />
-          </Link>
+        {bodyFullscreen ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Full-page article editor"
+            className="fixed inset-0 z-50 flex flex-col bg-paper-deep"
+          >
+            <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-card px-4 py-3 sm:px-6">
+              <div className="min-w-0 flex-1">
+                <p className="label text-ember">Writing mode · Step 3 of {steps.length}</p>
+                <h2 className="display mt-0.5 truncate text-xl sm:text-2xl">{title || "Untitled article"}</h2>
+              </div>
+              <StatusBadge status={workflowState} />
+              <span className="text-xs text-muted">
+                {wordCount(body)} words · {Math.max(1, Math.ceil(wordCount(body) / 220))} min read
+              </span>
+              <button
+                type="button"
+                onClick={() => void generateDraft()}
+                disabled={aiBusy !== null}
+                className={adminButtonGhostSm}
+              >
+                {aiBusy === "draft" ? (
+                  <LoaderCircle size={13} aria-hidden className="animate-spin" />
+                ) : (
+                  <Sparkles size={13} aria-hidden />
+                )}
+                Draft article
+              </button>
+              <button type="button" onClick={() => setBodyFullscreen(false)} className={adminButtonSm}>
+                <X size={14} aria-hidden /> Return to article
+              </button>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+              <div className="mx-auto grid max-w-[1600px] gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+                <div className="min-w-0 rounded-2xl border border-line bg-card p-4 sm:p-5">
+                  <MarkdownEditor
+                    name="body"
+                    label="Body"
+                    value={body}
+                    rows={24}
+                    required
+                    minLength={20}
+                    onChange={setBody}
+                    runAiAction={runEditorAi}
+                    hint="Full-page writing mode. Markdown with GFM tables, task lists and code blocks. Changes stay in the form until you save."
+                  />
+                  <FieldError message={firstError(errors, "body")} />
+                </div>
+                <aside className="min-w-0 overflow-hidden rounded-2xl border border-line bg-card">
+                  <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+                    <h3 className="label text-ember">Live preview</h3>
+                    <span className="text-[0.68rem] text-muted">Updates as you write</span>
+                  </header>
+                  <div className="max-h-[calc(100vh-10rem)] overflow-auto">
+                    <ArticlePreview {...previewProps} />
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
         ) : null}
-      </div>
+      </form>
 
       {article && (article.status === "published" || article.status === "scheduled") ? (
         <div className="mt-6">

@@ -29,12 +29,10 @@ const COMPONENTS: Components = {
 interface MarkdownProps {
   content: string;
   className?: string;
-  /** "book" lays long-form content out in two wide columns split at h2 headings. */
-  variant?: "default" | "book";
 }
 
-export function Markdown({ content, className, variant = "default" }: MarkdownProps): ReactElement {
-  const classes = [styles.prose, variant === "book" ? styles.book : "", className].filter(Boolean).join(" ");
+export function Markdown({ content, className }: MarkdownProps): ReactElement {
+  const classes = [styles.prose, className].filter(Boolean).join(" ");
   return (
     <div className={classes}>
       <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={COMPONENTS}>

@@ -64,3 +64,9 @@ export async function countUnreadMessages(): Promise<number> {
     .where(eq(messages.read, false));
   return Number(rows[0]?.total ?? 0);
 }
+
+/** Only the total is exposed publicly (for the stats page), never message contents. */
+export async function countMessages(): Promise<number> {
+  const rows = await getDb().select({ total: sql<number>`count(*)` }).from(messages);
+  return Number(rows[0]?.total ?? 0);
+}

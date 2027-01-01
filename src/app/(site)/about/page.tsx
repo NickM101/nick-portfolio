@@ -12,7 +12,7 @@ export default async function AboutPage(): Promise<ReactElement> {
   const { about, profile } = await getSiteContent();
 
   return (
-    <div className="bg-paper-deep pt-18">
+    <div className="bg-paper-deep">
       <About about={about} profile={profile} />
     </div>
   );

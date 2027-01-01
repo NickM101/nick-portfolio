@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Typography
+
+- Do not italicize display or heading text for emphasis (no `<em>` or `italic` on headings, hero lines, or section accents). Keep headings upright and use weight, color, or punctuation for emphasis instead.

@@ -194,6 +194,9 @@ export async function Footer({ profile, nav, scene, projects }: FooterProps): Pr
                 <span className="sr-only">Local time </span>
                 <Clock timeZone={profile.timeZone} /> {profile.timeZoneLabel}
               </span>
+              <Link href="/stats" className="transition-colors hover:text-paper">
+                Stats
+              </Link>
               <MotionToggle />
               <BackToTop />
             </div>

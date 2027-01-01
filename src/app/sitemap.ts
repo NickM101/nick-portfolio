@@ -16,6 +16,7 @@ const STATIC_ROUTES: ReadonlyArray<{
   { path: "/writing", changeFrequency: "weekly", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.5 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/stats", changeFrequency: "weekly", priority: 0.4 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

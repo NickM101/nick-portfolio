@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/auth";
 import {
   AiConfigError,
   auditArticle,
+  generateArticleDraft,
   generateArticleMetadata,
   generateEditorSuggestion,
   translateArticle,
@@ -23,6 +24,7 @@ function cleanContext(raw: Partial<ArticleAiContext> | undefined): ArticleAiCont
     body: typeof raw?.body === "string" ? raw.body : "",
     excerpt: typeof raw?.excerpt === "string" ? raw.excerpt : "",
     topic: typeof raw?.topic === "string" ? raw.topic : "",
+    notes: typeof raw?.notes === "string" ? raw.notes : "",
     tags: Array.isArray(raw?.tags) ? raw.tags.filter((tag): tag is string => typeof tag === "string") : [],
     locale: typeof raw?.locale === "string" ? raw.locale : "en-US",
     contentType: typeof raw?.contentType === "string" ? raw.contentType : "",
@@ -50,7 +52,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const context = cleanContext(payload.context);
-  if (context.title.trim().length < 3 || context.body.trim().length < 20) {
+  const titleReady = context.title.trim().length >= 3;
+  if (payload.action === "draft") {
+    // Drafting can start from just a title and brief notes, even with an empty body.
+    if (!titleReady) {
+      return Response.json({ error: "Add a title before asking the assistant to draft." }, { status: 400 });
+    }
+  } else if (!titleReady || context.body.trim().length < 20) {
     return Response.json(
       { error: "Add a title and some body content before asking the assistant." },
       { status: 400 },
@@ -58,6 +66,9 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
+    if (payload.action === "draft") {
+      return Response.json({ result: await generateArticleDraft(context) });
+    }
     if (payload.action === "metadata") {
       return Response.json({ result: await generateArticleMetadata(context) });
     }

@@ -54,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">): ReactElement
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${fraunces.variable} ${hanken.variable} ${plexMono.variable} antialiased`}
     >

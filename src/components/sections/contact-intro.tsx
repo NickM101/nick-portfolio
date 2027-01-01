@@ -1,8 +1,12 @@
 import type { ReactElement } from "react";
 import { ArrowUpRight, Clock3, Mail, MapPin } from "lucide-react";
 import type { Profile } from "@/content/types";
+import { createQrMatrix } from "@/lib/qr";
+import { absoluteUrl } from "@/lib/site";
+import { vcardFilename } from "@/lib/vcard";
 import { Reveal } from "../ui/reveal";
 import { SocialIcon } from "../ui/social-icon";
+import { ContactQr } from "./contact-qr";
 import { CopyEmail } from "./copy-email";
 
 interface ContactIntroProps {
@@ -15,6 +19,10 @@ export function ContactIntro({ profile, message }: ContactIntroProps): ReactElem
   const socials = profile.socials.flatMap((social) =>
     social.href ? [{ label: social.label, href: social.href }] : [],
   );
+  const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+  const contactPath = "/connect";
+  const qrMatrix = createQrMatrix(absoluteUrl(contactPath));
+  const downloadBase = vcardFilename(profile).replace(/\.vcf$/, "");
 
   return (
     <section id="contact" className="relative overflow-hidden">
@@ -94,6 +102,13 @@ export function ContactIntro({ profile, message }: ContactIntroProps): ReactElem
                   </a>
                 ) : null}
               </div>
+
+              <ContactQr
+                matrix={qrMatrix}
+                href={contactPath}
+                name={fullName}
+                downloadBase={downloadBase}
+              />
 
               {socials.length > 0 ? (
                 <div className="mt-5 border-t border-current/10 pt-5">

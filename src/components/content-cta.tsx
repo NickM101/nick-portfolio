@@ -13,7 +13,7 @@ interface ContentCtaProps {
 export function ContentCta({ backHref, backLabel, message }: ContentCtaProps): ReactElement {
   return (
     <div className="mt-14 flex flex-col gap-8 border-t border-line pt-8 md:mt-16 lg:flex-row lg:items-center lg:justify-between">
-      <Link href={backHref} className="group inline-flex items-center gap-3 self-start font-medium">
+      <Link href={backHref} className="group inline-flex items-center gap-3 self-start font-medium whitespace-nowrap">
         <span className="grid size-10 place-items-center rounded-full border border-current/30 transition-transform duration-500 ease-out-expo group-hover:-translate-x-1">
           <ArrowLeft size={18} aria-hidden />
         </span>

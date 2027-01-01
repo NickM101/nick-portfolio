@@ -1,0 +1,301 @@
+.root {
+  margin-inline: auto;
+  max-width: 84rem;
+}
+
+.stage {
+  position: relative;
+  outline-offset: 6px;
+  touch-action: pan-y;
+}
+
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: clamp(30rem, calc(100svh - 15rem), 48rem);
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background: var(--color-card);
+  box-shadow:
+    0 30px 60px -34px rgb(29 23 18 / 0.4),
+    inset 0 0 0 1px var(--color-line);
+  perspective: 2200px;
+}
+
+.pageSlot {
+  position: relative;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.65rem, 3.2vw, 3.5rem);
+  background: var(--color-card);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.blankPage {
+  position: relative;
+  min-height: 100%;
+  background:
+    linear-gradient(90deg, rgb(29 23 18 / 0.04), transparent 12%),
+    var(--color-card);
+}
+
+.pageBody {
+  min-height: 100%;
+}
+
+/* Markdown inside a page is tuned to fit a book page rather than a long scroll. */
+.pageBody > div > :first-child {
+  margin-top: 0;
+}
+
+.pageBody > div > :last-child {
+  margin-bottom: 0;
+}
+
+.pageBody > div > p {
+  margin: 1.05rem 0;
+}
+
+.pageBody > div > h1,
+.pageBody > div > h2,
+.pageBody > div > h3,
+.pageBody > div > h4 {
+  margin-top: 1.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.pageBody > div > h1 {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+}
+
+.pageBody > div > h2 {
+  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+}
+
+.pageBody > div > h3 {
+  font-size: clamp(1.3rem, 1.9vw, 1.65rem);
+}
+
+.pageBody > div > ul,
+.pageBody > div > ol {
+  margin: 1.05rem 0;
+}
+
+.pageBody > div > blockquote {
+  margin: 1.4rem 0;
+  padding: 1rem 1.25rem;
+  font-size: 1.15em;
+}
+
+.pageBody > div > pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+}
+
+.pageBody > div > img {
+  margin: 1.4rem 0;
+}
+
+.pageBody > div > .tableWrap {
+  margin: 1.4rem 0;
+}
+
+@media (min-width: 1024px) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .leftPage {
+    box-shadow: inset -2.25rem 0 2.25rem -2.25rem rgb(29 23 18 / 0.16);
+  }
+
+  .rightPage {
+    border-left: 1px solid var(--color-line);
+    box-shadow: inset 2.25rem 0 2.25rem -2.25rem rgb(29 23 18 / 0.2);
+  }
+}
+
+/* ---------- Flipping leaf ---------- */
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.leafNext {
+  right: 0;
+  transform-origin: left center;
+  animation: flipNext 760ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.leafPrev {
+  left: 0;
+  transform-origin: right center;
+  animation: flipPrev 760ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@media (min-width: 1024px) {
+  .leaf {
+    width: 50%;
+  }
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.65rem, 3.2vw, 3.5rem);
+  background: var(--color-card);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.faceFront {
+  box-shadow:
+    0 24px 48px -24px rgb(29 23 18 / 0.45),
+    inset 0 0 0 1px var(--color-line);
+}
+
+.faceBack {
+  transform: rotateY(180deg);
+  box-shadow:
+    0 24px 48px -24px rgb(29 23 18 / 0.45),
+    inset 0 0 0 1px var(--color-line);
+}
+
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(29 23 18 / 0.12), transparent 18%, transparent 82%, rgb(29 23 18 / 0.1));
+}
+
+@keyframes flipNext {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes flipPrev {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf {
+    animation-duration: 1ms;
+  }
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.navButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color 0.25s var(--ease-out-expo),
+    color 0.25s var(--ease-out-expo);
+}
+
+.navButton:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.navButton[aria-disabled="true"] {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.navButton[aria-disabled="true"]:hover {
+  background: var(--color-card);
+  color: var(--color-muted);
+}
+
+.meta {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.progress {
+  width: 100%;
+  max-width: 20rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-line);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-ember);
+  transition: width 0.55s var(--ease-out-expo);
+}
+
+@media (max-width: 480px) {
+  .navButton span {
+    display: none;
+  }
+
+  .navButton {
+    padding: 0.5rem;
+    width: 2.75rem;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
+}

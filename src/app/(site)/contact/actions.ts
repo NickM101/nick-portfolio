@@ -1,5 +1,6 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { createMessage } from "@/lib/data/messages";
 import { formString, zodFieldErrors, type ActionState } from "@/lib/forms";
@@ -157,6 +158,8 @@ export async function submitContactAction(
       error: "Your message could not be sent right now. Please try again in a moment or email me directly.",
     };
   }
+  // The public stats page counts stored messages, so refresh cached content.
+  updateTag("content");
 
   await notifyByEmail(parsed.data);
 

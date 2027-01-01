@@ -4,6 +4,8 @@ import type { Article, Project, ResumeContent, SiteContent } from "./types";
 import { getPublishedArticleBySlug, listPublishedArticles, resolveArticleRedirect } from "@/lib/data/articles";
 import { getPublishedProjectBySlug, listPublishedProjects, resolveProjectRedirect } from "@/lib/data/projects";
 import { getAbout, getContactMessage, getGroups, getPublicProfile, getResumeContent, getScene } from "@/lib/data/settings";
+import { countMessages } from "@/lib/data/messages";
+import { buildSiteStats, type SiteStats } from "@/lib/stats";
 
 const CONTENT_TAG = "content";
 
@@ -57,6 +59,16 @@ export async function getProjectPage(slug: string): Promise<ProjectPageData> {
   const project = await getPublishedProjectBySlug(slug);
   if (project) return { project, redirectTo: null };
   return { project: null, redirectTo: await resolveProjectRedirect(slug) };
+}
+
+/** Aggregated numbers for `/stats`, derived from published content and cached with it. */
+export async function getSiteStats(): Promise<SiteStats> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("minutes");
+
+  const [content, messages] = await Promise.all([getSiteContent(), countMessages()]);
+  return buildSiteStats(content, messages);
 }
 
 export async function getResumeContentPublic(): Promise<ResumeContent> {

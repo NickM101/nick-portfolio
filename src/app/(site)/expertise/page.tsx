@@ -12,7 +12,7 @@ export default async function ExpertisePage(): Promise<ReactElement> {
   const { groups } = await getSiteContent();
 
   return (
-    <div className="bg-paper-deep pt-18">
+    <div className="bg-paper-deep">
       <Expertise groups={groups} />
     </div>
   );

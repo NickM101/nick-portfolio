@@ -193,6 +193,7 @@ export function Hero({ profile, groups }: HeroProps): ReactElement {
                       alt={profile.portrait.alt}
                       fill
                       preload
+                      loading="eager"
                       fetchPriority="high"
                       quality={72}
                       sizes="(min-width: 1024px) 24rem, (min-width: 640px) 20rem, 78vw"

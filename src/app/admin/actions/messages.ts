@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { deleteMessage, setMessageRead } from "@/lib/data/messages";
 import { formString } from "@/lib/forms";
@@ -37,5 +37,6 @@ export async function deleteMessageAction(formData: FormData): Promise<void> {
     console.error("Message delete failed", error);
     return;
   }
+  updateTag("content");
   refreshInbox();
 }

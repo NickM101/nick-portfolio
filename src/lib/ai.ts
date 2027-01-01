@@ -131,6 +131,7 @@ export interface ArticleAiContext {
   body: string;
   excerpt?: string;
   topic?: string;
+  notes?: string;
   tags?: string[];
   locale?: string;
   contentType?: string;
@@ -229,6 +230,50 @@ ${JSON_ONLY}`
   return articleTranslationSchema.parse(extractJson(await generateText(prompt)));
 }
 
+export const articleBodyDraftSchema = z.object({
+  body: z.string().trim().min(20),
+});
+
+export type ArticleBodyDraftResult = z.infer<typeof articleBodyDraftSchema>;
+
+function stripWholeCodeFence(text: string): string {
+  return text
+    .replace(/^```(?:markdown|md)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+}
+
+export async function generateArticleDraft(context: ArticleAiContext): Promise<ArticleBodyDraftResult> {
+  const prompt = `You are an editorial writing assistant for a thoughtful, direct engineering portfolio.
+
+Draft a complete article body in Markdown from the brief below. It is fine if the existing draft is empty.
+
+Requirements:
+- Start with a short introductory paragraph; do not repeat the title as an H1.
+- Use ## section headings, short paragraphs, concrete examples, and code blocks or tables where useful.
+- Typically 500-900 words unless the notes clearly suggest a shorter piece.
+- Ground the draft in the title, topic, excerpt, tags and notes. Do not invent specific facts, metrics or quotes that are not implied by the brief.
+- If an existing draft is present, use it as source material and improve or complete it consistently rather than discarding its points.
+- Return ONLY the Markdown body, with no preamble, explanation or code fence around the whole answer.
+
+Title: ${context.title}
+Topic: ${context.topic ?? ""}
+Excerpt: ${context.excerpt ?? ""}
+Tags: ${(context.tags ?? []).join(", ")}
+Content type: ${context.contentType ?? "blog"}
+Outline / notes:
+"""
+${(context.notes ?? "").slice(0, 6000)}
+"""
+
+Existing draft body (may be empty):
+"""
+${context.body.slice(0, 12000)}
+"""`;
+  const result = await generateText(prompt);
+  return articleBodyDraftSchema.parse({ body: stripWholeCodeFence(result) });
+}
+
 export const editorSuggestionSchema = z.object({
   text: z.string().trim().min(1),
 });
@@ -259,6 +304,6 @@ ${selection.trim() ? `Selected passage:\n"""\n${selection.slice(0, 8000)}\n"""\n
 ${modeInstruction}
 Return only the resulting Markdown text with no preamble, explanation or code fence around the whole answer.`;
   const result = await generateText(prompt);
-  const cleaned = result.replace(/^```(?:markdown|md)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const cleaned = stripWholeCodeFence(result);
   return editorSuggestionSchema.parse({ text: cleaned }).text;
 }

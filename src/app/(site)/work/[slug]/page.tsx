@@ -1,17 +1,17 @@
 import { Suspense, type ReactElement } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getProjectPage, getSiteContent } from "@/content";
 import { listPublishedProjects } from "@/lib/data/projects";
 import { absoluteUrl } from "@/lib/site";
 import { ContentCta } from "@/components/content-cta";
-import { Markdown } from "@/components/markdown";
-import { Reveal } from "@/components/ui/reveal";
-import { Roll } from "@/components/ui/roll";
-import { ProjectArt } from "@/components/work/project-art";
+import { BookReader } from "@/components/reading/book-reader";
+import { ProjectFaq } from "@/components/work/project-faq";
+import { ProjectGallery } from "@/components/work/project-gallery";
+import { ProjectHero } from "@/components/work/project-hero";
+import { ProjectRelated } from "@/components/work/project-related";
+import { ProjectStoryTabs } from "@/components/work/project-story-tabs";
+import styles from "@/components/work/project-detail.module.css";
 
 const PLACEHOLDER_SLUG = "__placeholder__";
 
@@ -73,14 +73,12 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 
 function ProjectFallback(): ReactElement {
   return (
-    <div className="bg-paper-deep pt-18 md:pt-20">
-      <div aria-hidden className="bg-night">
-        <div className="shell pt-14 pb-32 md:pt-20 md:pb-40">
-          <span className="block h-3 w-24 animate-pulse rounded bg-paper/15" />
-          <span className="mt-10 block h-4 w-32 animate-pulse rounded bg-paper/15" />
-          <span className="mt-6 block h-16 w-4/5 animate-pulse rounded bg-paper/15 md:h-24" />
-          <span className="mt-5 block h-5 w-2/3 animate-pulse rounded bg-paper/15" />
-        </div>
+    <div className={`${styles.page} pt-18 md:pt-20`}>
+      <div className="shell flex flex-col items-center py-24 md:py-32">
+        <span className="block h-3 w-24 animate-pulse rounded bg-ink/10" />
+        <span className="mt-10 block h-4 w-40 animate-pulse rounded bg-ink/10" />
+        <span className="mt-6 block h-16 w-4/5 animate-pulse rounded bg-ink/10 md:h-24" />
+        <span className="mt-5 block h-5 w-2/3 animate-pulse rounded bg-ink/10" />
       </div>
     </div>
   );
@@ -98,9 +96,6 @@ async function ProjectDetail({ params }: ProjectPageProps): Promise<ReactElement
   const author = `${site.profile.firstName} ${site.profile.lastName}`;
   const group = site.groups.find((item) => item.id === project.group);
   const groupTitle = group?.title ?? (project.group === "digital" ? "Digital" : "Systems");
-  const isDigital = project.group === "digital";
-  const heroAccent = isDigital ? "text-ember-soft" : "text-forest-soft";
-  const factAccent = isDigital ? "text-ember" : "text-forest";
   const published = formatDate(project.publishedAt);
   const related = site.projects
     .filter((item) => item.slug !== project.slug && item.group === project.group)
@@ -124,223 +119,54 @@ async function ProjectDetail({ params }: ProjectPageProps): Promise<ReactElement
   };
 
   return (
-    <article className="bg-paper-deep pt-18 md:pt-20">
+    <article className={`${styles.page} pt-18 md:pt-20`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <header className="bg-night text-paper">
-        <div className="shell pt-14 pb-32 md:pt-20 md:pb-40">
-          <Link
-            href="/work"
-            className="label inline-flex items-center gap-2 text-paper/60 transition-colors hover:text-paper"
-          >
-            <ArrowLeft size={14} aria-hidden />
-            All work
-          </Link>
+      <ProjectHero project={project} groupTitle={groupTitle} published={published} />
 
-          <p className={`label mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 ${heroAccent}`}>
-            <span className="inline-flex items-center gap-2">
-              <span
-                aria-hidden
-                className={`size-2 rounded-full ${isDigital ? "bg-ember" : "bg-forest-soft"}`}
-              />
-              {groupTitle}
-            </span>
-            <span aria-hidden className="text-paper/60">
-              /
-            </span>
-            <span className="text-paper/70">{project.category}</span>
-          </p>
+      <ProjectStoryTabs
+        outline={project.outline}
+        role={project.role}
+        category={project.category}
+        group={project.group}
+        factsCount={project.facts.length}
+        tagsCount={project.tags.length}
+      />
 
-          <h1 className="display mt-5 max-w-5xl text-balance text-[clamp(2.75rem,7vw,6.5rem)]">
-            {project.title}
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-paper/75 md:text-xl">{project.summary}</p>
+      <ProjectGallery project={project} groupTitle={groupTitle} />
 
-          <dl className="mt-10 grid gap-6 border-t border-paper/15 pt-6 sm:grid-cols-3">
-            {project.role ? (
-              <div>
-                <dt className="label text-paper/70">Role</dt>
-                <dd className="mt-2 text-paper/90">{project.role}</dd>
-              </div>
-            ) : null}
-            {project.timeline ? (
-              <div>
-                <dt className="label text-paper/70">Timeline</dt>
-                <dd className="mt-2 text-paper/90">{project.timeline}</dd>
-              </div>
-            ) : null}
-            {project.team ? (
-              <div>
-                <dt className="label text-paper/70">Team</dt>
-                <dd className="mt-2 text-paper/90">{project.team}</dd>
-              </div>
-            ) : null}
-          </dl>
-
-          {project.liveUrl || project.repoUrl ? (
-            <div className="mt-8 flex flex-wrap gap-3">
-              {project.liveUrl ? (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-ember hover:text-paper"
-                >
-                  <Roll>View live</Roll>
-                  <ArrowUpRight size={16} aria-hidden />
-                </a>
-              ) : null}
-              {project.repoUrl ? (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-paper/25 px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:border-paper hover:bg-paper hover:text-ink"
-                >
-                  <Roll>View code</Roll>
-                  <ArrowUpRight size={16} aria-hidden />
-                </a>
-              ) : null}
-            </div>
-          ) : null}
+      <section className={`shell ${styles.reading}`} aria-labelledby="project-read">
+        <div className={styles.readingHead}>
+          <p className={styles.kicker}>The full story</p>
+          <h2 id="project-read" className={styles.sectionTitle}>
+            Read the case study.
+          </h2>
         </div>
-      </header>
-
-      <div className="shell -mt-20 md:-mt-24">
-        <div className="group relative aspect-[16/10] overflow-hidden rounded-3xl bg-card shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)]">
-          {project.coverUrl ? (
-            <Image
-              src={project.coverUrl}
-              alt={project.coverAlt || project.title}
-              fill
-              unoptimized
-              priority
-              sizes="(min-width: 1440px) 80rem, 100vw"
-              className="object-cover"
-            />
-          ) : (
-            <ProjectArt kind={project.art} label={project.category} />
-          )}
+        <div className={styles.readingWrap}>
+          <BookReader content={project.body} label={`${project.title} pages`} />
         </div>
-      </div>
-
-      <section className="shell py-14 md:py-20">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
-          <div className="min-w-0 max-w-3xl">
-            <Markdown content={project.body} />
-
-            {project.tags.length > 0 ? (
-              <ul aria-label="Tags" className="mt-12 flex flex-wrap gap-2 border-t border-line pt-8">
-                {project.tags.map((tag) => (
-                  <li
-                    key={tag}
-                    className="rounded-full bg-card px-3.5 py-1.5 text-sm shadow-[inset_0_0_0_1px_var(--color-line)]"
-                  >
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-
-          {project.facts.length > 0 || published ? (
-            <aside aria-label="Project facts" className="lg:sticky lg:top-24 lg:self-start">
-              <div className="rounded-3xl bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-line)]">
-                <h2 className="label text-muted">At a glance</h2>
-                {project.facts.length > 0 ? (
-                  <dl className="mt-5 flex flex-col gap-5">
-                    {project.facts.map((fact) => (
-                      <div key={fact.label}>
-                        <dt className={`label ${factAccent}`}>{fact.label}</dt>
-                        <dd className="mt-1.5 leading-relaxed">{fact.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : null}
-                {published ? (
-                  <p className="label mt-6 border-t border-line pt-5 text-muted">Published {published}</p>
-                ) : null}
-              </div>
-            </aside>
-          ) : null}
-        </div>
-      </section>
-
-      {project.outline.length > 0 ? (
-        <section aria-labelledby="project-outline" className="shell pb-16 md:pb-20">
-          <div className="border-t border-line pt-6">
-            <h2 id="project-outline" className="label text-muted">
-              Outline
-            </h2>
-          </div>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3">
-            {project.outline.map((step, index) => (
-              <li
-                key={`${step.label}-${index}`}
-                className="rounded-3xl bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-line)] md:p-8"
-              >
-                <span className={`label ${factAccent}`}>{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="display mt-4 text-3xl leading-tight md:text-4xl">{step.label}</h3>
-                <p className="mt-3 leading-relaxed text-muted">{step.value}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
-
-      <div className="shell pb-16 md:pb-20">
-        <div className="max-w-3xl">
+        <div className={styles.readingFoot}>
           <ContentCta
             backHref="/work"
             backLabel="Back to work"
             message="Have a similar problem? Let’s talk it through."
           />
         </div>
-      </div>
+      </section>
 
-      {related.length > 0 ? (
-        <section aria-labelledby="related-work" className="shell pb-16 md:pb-24">
-          <div className="flex flex-wrap items-baseline justify-between gap-4 border-t border-line pt-6">
-            <h2 id="related-work" className="label text-muted">
-              More {groupTitle.toLowerCase()} work
-            </h2>
-            <Link href="/work" className="inline-flex items-center gap-1.5 font-medium">
-              <Roll>All work</Roll>
-              <ArrowUpRight size={16} aria-hidden />
-            </Link>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {related.map((item, index) => (
-              <Reveal key={item.slug} delay={index * 0.08} className="h-full">
-                <Link
-                  href={`/work/${item.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card shadow-[inset_0_0_0_1px_var(--color-line)]"
-                >
-                  <div className="aspect-[16/9]">
-                    <ProjectArt kind={item.art} label={item.category} />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-3 p-6">
-                    <p className="label text-muted">{item.category}</p>
-                    <h3 className="display text-3xl">{item.title}</h3>
-                    <p className="leading-relaxed text-muted">{item.summary}</p>
-                    <span className="mt-auto inline-flex items-center gap-2 pt-3 font-medium">
-                      View case study
-                      <ArrowUpRight
-                        size={16}
-                        aria-hidden
-                        className="transition-transform duration-500 ease-out-expo group-hover:rotate-45"
-                      />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <ProjectFaq
+        outline={project.outline}
+        category={project.category}
+        group={project.group}
+        groupTitle={groupTitle}
+        timeline={project.timeline}
+        email={site.profile.email}
+      />
+
+      <ProjectRelated related={related} groupTitle={groupTitle} />
     </article>
   );
 }

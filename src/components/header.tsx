@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactElement, type Ref } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll } from "motion/react";
 import type { NavItem, Profile } from "@/content/types";
 import { EASE_IN_OUT, EASE_OUT, delay, pad } from "@/lib/motion";
+import { DECK_EVENT, DECK_HOME_EVENT } from "./layout/slide-deck";
 import { MotionToggle } from "./providers";
 import { Clock } from "./ui/clock";
 import { Marquee } from "./ui/marquee";
@@ -81,16 +82,51 @@ export function Header({ nav, profile }: HeaderProps): ReactElement {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [windowScrolled, setWindowScrolled] = useState(false);
+  const [deckInfo, setDeckInfo] = useState({ path: "", active: false, scrolled: false });
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const deckActiveRef = useRef(false);
+  const progress = useMotionValue(0);
   const { scrollY, scrollYProgress } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (y: number): void => {
     const previous = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 40);
+    setWindowScrolled(y > 40);
     setHidden(y > previous && y > 400);
   });
+
+  useMotionValueEvent(scrollYProgress, "change", (value: number): void => {
+    if (!deckActiveRef.current) progress.set(value);
+  });
+
+  useEffect(() => {
+    const onDeck = (event: Event): void => {
+      const detail = (event as CustomEvent<{ active: boolean; progress: number; scrolled: boolean }>).detail;
+      deckActiveRef.current = detail.active;
+      setDeckInfo((previous) =>
+        previous.path === pathname && previous.active === detail.active && previous.scrolled === detail.scrolled
+          ? previous
+          : { path: pathname, active: detail.active, scrolled: detail.scrolled },
+      );
+      if (detail.active) {
+        document.documentElement.dataset.deck = "active";
+        progress.set(detail.progress);
+      } else {
+        document.documentElement.removeAttribute("data-deck");
+        progress.set(scrollYProgress.get());
+      }
+    };
+    window.addEventListener(DECK_EVENT, onDeck);
+    return () => {
+      window.removeEventListener(DECK_EVENT, onDeck);
+      deckActiveRef.current = false;
+    };
+  }, [pathname, progress, scrollYProgress]);
+
+  const deckActive = deckInfo.path === pathname && deckInfo.active;
+  const deckScrolled = deckInfo.path === pathname && deckInfo.scrolled;
+  const scrolled = windowScrolled || (deckActive && deckScrolled);
 
   const close = useCallback((): void => setOpen(false), []);
   const toggle = useCallback((): void => setOpen((value) => !value), []);
@@ -101,6 +137,7 @@ export function Header({ nav, profile }: HeaderProps): ReactElement {
       setOpen(false);
       if (pathname === "/") {
         event.preventDefault();
+        window.dispatchEvent(new Event(DECK_HOME_EVENT));
         window.scrollTo({ top: 0 });
       }
     },
@@ -135,7 +172,7 @@ export function Header({ nav, profile }: HeaderProps): ReactElement {
       <motion.div
         aria-hidden
         className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-ember"
-        style={{ scaleX: scrollYProgress }}
+        style={{ scaleX: progress }}
       />
       <motion.header
         data-top={!open && !scrolled ? "" : undefined}

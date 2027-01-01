@@ -100,7 +100,7 @@ export function ArticlePreview({
       </div>
       <div className="border-t border-line bg-paper-deep px-4 py-5 sm:px-6">
         {body.trim() ? (
-          <Markdown content={body} variant="book" className="text-[0.95rem]" />
+          <Markdown content={body} className="text-[0.95rem]" />
         ) : (
           <p className="text-sm text-muted">Your article body will appear here as you write.</p>
         )}

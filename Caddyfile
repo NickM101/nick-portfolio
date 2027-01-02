@@ -6,8 +6,3 @@ nickmunene.dev {
 	encode zstd gzip
 	reverse_proxy app-prod:3000
 }
-
-staging.nickmunene.dev {
-	encode zstd gzip
-	reverse_proxy app-staging:3000
-}

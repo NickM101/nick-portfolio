@@ -15,7 +15,7 @@ export function absoluteUrl(path = "/"): string {
   return `${base}/${path.replace(/^\/+/, "")}`;
 }
 
-/** Staging and preview builds set NEXT_PUBLIC_ALLOW_INDEXING=false to stay out of search. */
+/** Local and preview builds set NEXT_PUBLIC_ALLOW_INDEXING=false to stay out of search. */
 export function isIndexable(): boolean {
   return process.env.NEXT_PUBLIC_ALLOW_INDEXING?.trim().toLowerCase() !== "false";
 }

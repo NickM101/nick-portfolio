@@ -29,10 +29,11 @@ Node 24+ is required for the embedded OpenCode host (`@opencode/sdk`). The repo 
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build / server |
 | `pnpm lint` | ESLint |
+| `pnpm typegen` | Generate Next.js route/layout types into `.next/types` (run before `typecheck` on a fresh checkout) |
 | `pnpm typecheck` | TypeScript, no emit |
 | `pnpm test` | Vitest unit/integration tests (isolated temp DB per worker) |
 | `pnpm test:e2e` | Playwright browser tests against a production server on port 3100 |
-| `pnpm check` | lint + typecheck + unit tests + build |
+| `pnpm check` | lint + typegen + typecheck + unit tests + build |
 | `pnpm db:generate` | Generate a new SQL migration after editing `src/db/schema.ts` |
 | `pnpm db:migrate` | Apply pending SQL migrations from `drizzle/` to the configured database |
 | `pnpm db:seed` | Seed/sync admin, defaults, sample content and CV |

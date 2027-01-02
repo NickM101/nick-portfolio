@@ -26,7 +26,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - `main` is protected by the "Protect main" ruleset: force pushes and deletion are blocked.
 - Direct pushes to `main` are allowed (no PR required). Run `pnpm check` locally before pushing so CI stays green; do not add required status checks to the ruleset while working this way, since GitHub would block direct pushes until the check passes on the new commit.
-- CI runs lint, typecheck, unit tests, seed, build and Playwright E2E (`.github/workflows/ci.yml`).
+- CI runs lint, typegen, typecheck, unit tests, seed, build and Playwright E2E (`.github/workflows/ci.yml`) on GitHub-hosted runners.
+- The repository stays public with GitHub-hosted CI. Do not self-host runners on the production server; use local `pnpm check` (plus `pnpm test:e2e` for larger changes) as the first gate and deploy production with Docker Compose.
 
 ## Documentation
 

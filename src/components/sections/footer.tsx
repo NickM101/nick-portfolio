@@ -30,15 +30,15 @@ interface FooterProps {
   projects: readonly Project[];
 }
 
-const columnHeading = "label text-paper/50";
+const columnHeading = "label text-paper/65";
 const rowLink =
   "group flex min-h-12 items-center justify-between gap-3 py-2.5 text-lg text-paper/80 transition-colors hover:text-paper";
 const rowArrow =
-  "shrink-0 text-paper/30 transition-all duration-300 ease-out-expo group-hover:text-ember-soft";
+  "shrink-0 text-paper/60 transition-all duration-300 ease-out-expo group-hover:text-ember-soft";
 const socialLink =
   "inline-flex min-h-10 items-center gap-2 rounded-full border border-paper/20 px-4 text-sm text-paper/75 transition-colors hover:border-paper/60 hover:bg-paper hover:text-night";
 const socialPlaceholder =
-  "inline-flex min-h-10 items-center gap-2 rounded-full border border-dashed border-paper/15 px-4 text-sm text-paper/50";
+  "inline-flex min-h-10 items-center gap-2 rounded-full border border-dashed border-paper/15 px-4 text-sm text-paper/65";
 
 /** Cached so the prerendered page can read the date without becoming dynamic. */
 async function currentYear(): Promise<number> {
@@ -69,10 +69,10 @@ export async function Footer({ profile, nav, scene, projects }: FooterProps): Pr
               </p>
               <p className="mt-3 max-w-xs text-base leading-relaxed text-paper/70">{profile.slogan}</p>
 
-              <dl className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-paper/55">
+              <dl className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-paper/70">
                 <div className="flex items-center gap-2">
                   <dt className="sr-only">Location</dt>
-                  <MapPin size={13} aria-hidden className="shrink-0 text-paper/40" />
+                  <MapPin size={13} aria-hidden className="shrink-0 text-paper/65" />
                   <dd>{profile.location}</dd>
                 </div>
                 <span aria-hidden className="text-paper/25">
@@ -80,7 +80,7 @@ export async function Footer({ profile, nav, scene, projects }: FooterProps): Pr
                 </span>
                 <div>
                   <dt className="sr-only">Coordinates</dt>
-                  <dd className="font-mono text-[0.68rem] tracking-tight text-paper/40">{profile.coordinates}</dd>
+                  <dd className="font-mono text-[0.68rem] tracking-tight text-paper/65">{profile.coordinates}</dd>
                 </div>
               </dl>
 
@@ -125,7 +125,7 @@ export async function Footer({ profile, nav, scene, projects }: FooterProps): Pr
                   <li key={item.id} className="border-b border-paper/10">
                     <Link href={item.href} className={rowLink}>
                       <span className="inline-flex items-baseline gap-3">
-                        <span className="label text-[0.6rem] text-paper/35 tabular-nums transition-colors duration-300 group-hover:text-ember-soft">
+                        <span className="label text-[0.6rem] text-paper/65 tabular-nums transition-colors duration-300 group-hover:text-ember-soft">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <Roll>{item.label}</Roll>
@@ -150,7 +150,7 @@ export async function Footer({ profile, nav, scene, projects }: FooterProps): Pr
                   <a href={`mailto:${profile.email}`} className={rowLink}>
                     <span className="inline-flex flex-col gap-0.5">
                       <Roll>Email</Roll>
-                      <span className="font-mono text-xs tracking-tight text-paper/40 transition-colors duration-300 group-hover:text-ember-soft">
+                      <span className="font-mono text-xs tracking-tight text-paper/70 transition-colors duration-300 group-hover:text-ember-soft">
                         {profile.email}
                       </span>
                     </span>
@@ -177,7 +177,7 @@ export async function Footer({ profile, nav, scene, projects }: FooterProps): Pr
             </div>
           </div>
 
-          <div className="label flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-paper/15 py-4 text-paper/60">
+          <div className="label flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-paper/15 py-4 text-paper/75">
             <span className="inline-flex items-center gap-2">
               © {year} {profile.firstName} {profile.lastName}
               <span aria-hidden className="text-paper/30">

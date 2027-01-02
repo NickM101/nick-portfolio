@@ -45,7 +45,7 @@ export function ArticleReview({
     <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="display text-xl">{heading}</h2>
+          <h3 className="display text-xl">{heading}</h3>
           <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-xs font-medium">

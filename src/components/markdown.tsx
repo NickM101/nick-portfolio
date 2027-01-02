@@ -24,6 +24,12 @@ const COMPONENTS: Components = {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={typeof src === "string" ? src : undefined} alt={alt ?? ""} loading="lazy" decoding="async" />
   ),
+  input: (props) =>
+    props.type === "checkbox" ? (
+      <input {...props} aria-label="Checklist item" />
+    ) : (
+      <input {...props} />
+    ),
 };
 
 interface MarkdownProps {

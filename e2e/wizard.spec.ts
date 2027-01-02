@@ -6,10 +6,13 @@ const ADMIN_PASSWORD = "e2e-password-12345";
 const LAPTOP = { width: 1366, height: 768 };
 
 async function waitForHydration(page: Page, selector: string): Promise<void> {
+  await page.waitForLoadState("networkidle");
   await page.waitForFunction((target) => {
     const element = document.querySelector(target);
     return Boolean(element && Object.keys(element).some((key) => key.startsWith("__reactProps") || key.startsWith("__reactFiber")));
   }, selector);
+  // Let React finish committing hydration before typing into controlled fields.
+  await page.waitForTimeout(100);
 }
 
 async function signIn(page: Page): Promise<void> {
@@ -114,13 +117,13 @@ test.describe("admin wizards", () => {
     await continueButton.click();
 
     await expect(page.getByRole("heading", { name: "Structured data" })).toBeVisible();
-    await expect(page.getByText("JSON-LD preview")).toBeVisible();
+    await expect(page.getByText("JSON-LD preview", { exact: true })).toBeVisible();
     await continueButton.click();
 
     await expect(page.getByRole("heading", { name: "Localization" })).toBeVisible();
     await continueButton.click();
 
-    await expect(page.getByRole("heading", { name: "Review & create" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Review & create", level: 2 })).toBeVisible();
     await expect(page.locator("[data-wizard-step]:not([hidden])").getByText("Laptop wizard article").first()).toBeVisible();
     await expect(
       page.locator("[data-wizard-step]:not([hidden])").getByText("/writing/laptop-wizard-article").first(),
@@ -153,13 +156,13 @@ test.describe("admin wizards", () => {
     await expectNoPageScroll(page, "project body");
     await continueButton.click();
 
-    for (const title of ["Project details", "Facts & outline", "Media", "Publishing", "SEO"]) {
+    for (const title of ["Project details", "Story structure", "Media", "Publishing", "SEO"]) {
       await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
       await expectNoPageScroll(page, `project ${title}`);
       await continueButton.click();
     }
 
-    await expect(page.getByRole("heading", { name: "Review & create" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Review & create", level: 2 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Create project" })).toBeVisible();
     await expectNoPageScroll(page, "project review");
   });

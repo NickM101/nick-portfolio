@@ -254,7 +254,6 @@ export function ToolboxGrid({ tools }: { tools: readonly string[] }): ReactEleme
               key={group.id}
               type="button"
               aria-haspopup="dialog"
-              aria-label={`Open ${group.title}: ${group.tools.map((tool) => tool.name).join(", ")}`}
               onClick={() => setActiveId(group.id)}
               className="group flex h-full flex-col rounded-[2rem] border border-paper/12 bg-paper/[0.04] p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-paper/25 hover:bg-paper/[0.07] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper md:p-6"
             >

@@ -130,7 +130,7 @@ export function ContactWorkingTogether({ profile }: ContactWorkingTogetherProps)
           </ol>
 
           <div className="flex flex-col rounded-[1.75rem] border border-ember/20 bg-ember/[0.06] p-5 lg:col-span-4 lg:p-7">
-            <p className="label text-muted">What you can expect</p>
+            <p className="label text-ink/80">What you can expect</p>
             <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink/85">
               {COMMITMENTS.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">

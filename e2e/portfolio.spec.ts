@@ -5,10 +5,13 @@ const ADMIN_EMAIL = "admin@example.com";
 const ADMIN_PASSWORD = "e2e-password-12345";
 
 async function waitForHydration(page: Page, selector: string): Promise<void> {
+  await page.waitForLoadState("networkidle");
   await page.waitForFunction((target) => {
     const element = document.querySelector(target);
     return Boolean(element && Object.keys(element).some((key) => key.startsWith("__reactProps") || key.startsWith("__reactFiber")));
   }, selector);
+  // Let React finish committing hydration before typing into controlled fields.
+  await page.waitForTimeout(100);
 }
 
 async function signIn(page: Page): Promise<void> {
@@ -134,8 +137,7 @@ test.describe("writing pipeline", () => {
     await page.goto(editUrl);
     await waitForHydration(page, "#title");
     await advanceWizard(page, 4);
-    await page.getByLabel("Lifecycle state", { exact: true }).selectOption("published");
-    await page.getByRole("button", { name: "Approve now" }).click();
+    await page.getByLabel("Status", { exact: true }).selectOption("published");
     await advanceWizard(page, 5);
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL(/\?saved=1$/);
@@ -321,6 +323,7 @@ test.describe("contact form", () => {
 
     await page.goto("/contact");
     await expect(page.getByRole("heading", { name: /Good work starts with/ })).toBeVisible();
+    await waitForHydration(page, "#contact-name");
 
     await page.getByLabel("First — who am I talking to?").fill("E2E Visitor");
     await page.getByRole("button", { name: "Continue" }).click();
@@ -328,7 +331,7 @@ test.describe("contact form", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel("A number to reach you on?").fill("0700 123 456");
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("radio", { name: /A role/ }).check();
+    await page.getByRole("radio", { name: /An employment opportunity/ }).check();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByLabel("Tell me a little about it.").fill("Too short");
     // Let the time trap see a human-paced conversation (bots submit in under 1.5s and get a silent success).
@@ -339,7 +342,7 @@ test.describe("contact form", () => {
     await page.getByLabel("Tell me a little about it.").fill(message);
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByRole("heading", { name: "Does this look right?" })).toBeVisible();
-    await expect(page.getByText("A role — Full-time, contract or advisory")).toBeVisible();
+    await expect(page.getByText("An employment opportunity — Full-time, contract or advisory role")).toBeVisible();
     await expect(page.getByText("0700 123 456")).toBeVisible();
     await page.getByRole("button", { name: "Send message" }).click();
     await expect(page.getByRole("status")).toContainText("Message received.");

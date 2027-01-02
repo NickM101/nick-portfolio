@@ -400,7 +400,7 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
           </WizardPanel>
 
           <WizardPanel stepId="structure" active={wizard.index === 4}>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="facts" className={adminLabel}>
                   Facts
@@ -408,11 +408,12 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
                 <textarea
                   id="facts"
                   name="facts"
-                  rows={5}
+                  rows={3}
                   value={facts}
                   onChange={(event) => setFacts(event.target.value)}
                   placeholder={"Role: Lead engineer\nTimeline: 6 weeks"}
-                  className={`${adminTextarea} font-mono text-[0.82rem]`}
+                  className={`${adminTextarea} min-h-16 font-mono text-[0.82rem]`}
+                  style={{ minHeight: "4rem" }}
                 />
                 <p className="mt-1.5 text-xs text-muted">{PAIRS_HINT} (max 6)</p>
                 <FieldError message={firstError(errors, "facts")} />
@@ -424,11 +425,12 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
                 <textarea
                   id="outline"
                   name="outline"
-                  rows={5}
+                  rows={3}
                   value={outline}
                   onChange={(event) => setOutline(event.target.value)}
                   placeholder={"The problem: What was not working\nSystem design: How the pieces fit"}
-                  className={`${adminTextarea} font-mono text-[0.82rem]`}
+                  className={`${adminTextarea} min-h-16 font-mono text-[0.82rem]`}
+                  style={{ minHeight: "4rem" }}
                 />
                 <p className="mt-1.5 text-xs text-muted">{PAIRS_HINT} (max 6)</p>
                 <FieldError message={firstError(errors, "outline")} />
@@ -440,11 +442,12 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
                 <textarea
                   id="systemPath"
                   name="systemPath"
-                  rows={5}
+                  rows={3}
                   value={systemPath}
                   onChange={(event) => setSystemPath(event.target.value)}
                   placeholder={"Request: Enters through one typed API\nQueue: Slow work waits outside the request"}
-                  className={`${adminTextarea} font-mono text-[0.82rem]`}
+                  className={`${adminTextarea} min-h-16 font-mono text-[0.82rem]`}
+                  style={{ minHeight: "4rem" }}
                 />
                 <p className="mt-1.5 text-xs text-muted">
                   Ordered steps from input to outcome. {PAIRS_HINT} (max 8)
@@ -458,11 +461,12 @@ export function ProjectForm({ project, saved = false }: { project?: Project | nu
                 <textarea
                   id="engineeringNotes"
                   name="engineeringNotes"
-                  rows={5}
+                  rows={3}
                   value={engineeringNotes}
                   onChange={(event) => setEngineeringNotes(event.target.value)}
                   placeholder={"Why this approach: The trade-off that mattered\nHow we know it works: The check we used"}
-                  className={`${adminTextarea} font-mono text-[0.82rem]`}
+                  className={`${adminTextarea} min-h-16 font-mono text-[0.82rem]`}
+                  style={{ minHeight: "4rem" }}
                 />
                 <p className="mt-1.5 text-xs text-muted">
                   Decisions, trade-offs and lessons. {PAIRS_HINT} (max 8)

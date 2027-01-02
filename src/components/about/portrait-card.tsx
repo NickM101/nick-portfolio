@@ -143,7 +143,7 @@ export function AboutPortraitCard({ profile }: { profile: Profile }): ReactEleme
       <button
         type="button"
         onClick={nextPhoto}
-        aria-label={photoActive ? `Next photo (${index} of ${GALLERY.length})` : "Show photos"}
+        aria-label={photoActive ? `Next photo (${index} of ${GALLERY.length})` : "Show photos — Hover or tap to flip"}
         className="relative z-10 mt-4 min-h-0 flex-1 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
       >
         <div

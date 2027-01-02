@@ -29,22 +29,22 @@ export function Contact({ profile, message }: ContactProps): ReactElement {
             <p className="mt-5 max-w-md text-lg leading-relaxed text-paper/70">{message}</p>
             <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 text-sm">
               <div>
-                <dt className="label text-paper/45">Open to</dt>
+                <dt className="label text-paper/70">Open to</dt>
                 <dd className="mt-1.5 text-paper/80">Roles, collaborations &amp; consulting</dd>
               </div>
               <div>
-                <dt className="label text-paper/45">Based in</dt>
+                <dt className="label text-paper/70">Based in</dt>
                 <dd className="mt-1.5 text-paper/80">{profile.location}</dd>
               </div>
               <div>
-                <dt className="label text-paper/45">Replies</dt>
+                <dt className="label text-paper/70">Replies</dt>
                 <dd className="mt-1.5 text-paper/80">Usually within 2 business days</dd>
               </div>
             </dl>
           </div>
 
           <div className="rounded-3xl border border-paper/12 bg-paper/[0.05] p-6 md:p-7">
-            <p className="label text-paper/50">Start here</p>
+            <p className="label text-paper/70">Start here</p>
             <Link
               href="/contact"
               className="group mt-4 flex items-center justify-between gap-4 rounded-2xl bg-ember px-5 py-4 text-lg font-medium text-paper transition-colors duration-300 hover:bg-paper hover:text-ink"
@@ -58,7 +58,7 @@ export function Contact({ profile, message }: ContactProps): ReactElement {
             </Link>
 
             <div className="mt-5 border-t border-paper/10 pt-5">
-              <p className="label text-paper/45">Or reach out directly</p>
+              <p className="label text-paper/70">Or reach out directly</p>
               <div className="mt-3">
                 <CopyEmail email={profile.email} />
               </div>

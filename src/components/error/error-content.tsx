@@ -44,7 +44,7 @@ interface Snapshot {
 
 const ATTEMPTS_KEY = "nm-error-attempts";
 const RETRY_AT_KEY = "nm-error-retry-at";
-const REPORT_EMAIL = process.env.NEXT_PUBLIC_REPORT_EMAIL?.trim() || "hello@example.com";
+const REPORT_EMAIL = process.env.NEXT_PUBLIC_REPORT_EMAIL?.trim() || "hello@nickmunene.dev";
 
 function subscribeOnline(onChange: () => void): () => void {
   window.addEventListener("online", onChange);

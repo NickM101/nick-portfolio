@@ -53,7 +53,7 @@ See `.env.example` for the full list and comments.
 | Variable | Required | Notes |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical/OG/sitemap/RSS base URL. Defaults to `https://nickmunene.dev`. Set before building (Docker build arg in compose). |
-| `NEXT_PUBLIC_REPORT_EMAIL` | No | Address for the error page's "Send bug report" mail link. Defaults to `hello@example.com`. |
+| `NEXT_PUBLIC_REPORT_EMAIL` | No | Address for the error page's "Send bug report" mail link. Defaults to `hello@nickmunene.dev`. |
 | `NEXT_PUBLIC_ALLOW_INDEXING` | No | Set `false` for local/preview builds to add `noindex` metadata and disallow crawlers. Defaults to `true`. |
 | `DATABASE_PATH` | No | SQLite file. Defaults to `./data/portfolio.db`. |
 | `STORAGE_DIR` | No | Upload directory. Defaults to `./data/uploads`. |

@@ -16,6 +16,23 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+## Environments and deployment
+
+- There are only two environments: local development (`pnpm dev`, `.env.local`, `./data/`) and production (`app-prod` in `docker-compose.yml`, `.env.production`, `portfolio-prod-data` volume, Caddy for HTTPS).
+- There is no staging environment. Do not add staging services, domains, volumes, env files or docs.
+- Keep dev and production data strictly separate; never point local runs at the production database or uploads.
+
+## Branch protection and CI
+
+- `main` is protected by the "Protect main" ruleset: force pushes and deletion are blocked.
+- Direct pushes to `main` are allowed (no PR required). Run `pnpm check` locally before pushing so CI stays green; do not add required status checks to the ruleset while working this way, since GitHub would block direct pushes until the check passes on the new commit.
+- CI runs lint, typecheck, unit tests, seed, build and Playwright E2E (`.github/workflows/ci.yml`).
+
+## Documentation
+
+- Keep `README.md` short and visual (badges, banner, highlights, quick start, doc links).
+- Put detailed material in `docs/`: `FEATURES.md`, `DEVELOPMENT.md`, `DEPLOYMENT.md`, `GLOSSARY.md`, `quality-report.md`.
+
 ## Typography
 
 - Do not italicize display or heading text for emphasis (no `<em>` or `italic` on headings, hero lines, or section accents). Keep headings upright and use weight, color, or punctuation for emphasis instead.

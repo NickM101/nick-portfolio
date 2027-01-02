@@ -59,7 +59,7 @@ Open http://localhost:3000 · Admin: http://localhost:3000/admin/login
 
 ## 🧱 Stack
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Motion · SQLite + Drizzle ORM · CodeMirror · `@opencode/sdk` · Vitest + Playwright · Docker + Caddy
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Motion · SQLite + Drizzle ORM · CodeMirror · `@opencode/sdk` · Vitest + Playwright · Docker + Coolify
 
 ## 📚 Documentation
 

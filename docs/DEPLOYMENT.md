@@ -1,28 +1,26 @@
 # Deployment
 
-The project has two environments: local development (`pnpm dev`) and production. The repo ships a multi-stage `Dockerfile` (Node 24), a `Dockerfile.caddy` that bakes in the `Caddyfile` (so platforms like Coolify do not need a host bind mount), and a single `docker-compose.yml` that runs production and Caddy (automatic HTTPS):
+The project has two environments: local development (`pnpm dev`) and production. The repo ships a multi-stage `Dockerfile` (Node 24) and a single `docker-compose.yml` that runs production (`app-prod`). Production is deployed with Coolify, which terminates HTTPS through its built-in proxy:
 
 | Host | Service | Build-time site URL | Volume |
 | --- | --- | --- | --- |
 | `nickmunene.dev` (+ `www` redirect) | `app-prod` | `https://nickmunene.dev` | `portfolio-prod-data` |
 
-Production runs with its own image, `.env.production`, database and upload volume.
+Production runs with its own image, database and upload volume. `app-prod` binds no host ports; Coolify's proxy routes the domain to container port `3000`.
 
-## First deploy on the server
+## Coolify setup
 
-```bash
-# 1. DNS: point nickmunene.dev and www at the server (ports 80/443 open).
-git clone <repo> nick-portfolio && cd nick-portfolio
-cp .env.production.example .env.production   # fill GMAIL_APP_PASSWORD
-docker compose up -d --build
-docker compose ps
-```
+1. Point the `nickmunene.dev` and `www` DNS records at the server.
+2. In Coolify, configure the resource's **Domains** as:
+   ```
+   https://nickmunene.dev:3000
+   https://www.nickmunene.dev:3000
+   ```
+   The `:3000` is the internal container port used by Coolify's proxy.
+3. Add the production environment variables from `.env.production.example` in Coolify → **Environment Variables** (Coolify injects them into the container). A local `.env.production` is optional.
+4. Deploy. The entrypoint migrates on every start and seeds only when the database file does not exist yet (first boot of an empty volume).
 
-App containers bind no host ports; Caddy is the only exposed service and obtains/renews certificates automatically. The entrypoint migrates on every start and seeds only when the database file does not exist yet (first boot of an empty volume).
-
-- **Admin password:** keep it in `.env.production`. To reset it deliberately, run `docker compose run --rm app-prod pnpm db:seed`. Restarts do not reset it.
-- **Update:** `git pull && docker compose up -d --build app-prod`.
-- **Logs:** `docker compose logs -f app-prod`.
+- **Admin password:** keep it in the Coolify environment variables. To reset it deliberately, run `pnpm db:seed` in the `app-prod` container. Restarts do not reset it.
 - **Backups:** data lives in the `portfolio-prod-data` volume (`/app/data/portfolio.db` + `/app/data/uploads`). For example:
   `docker compose exec app-prod sh -c 'sqlite3 /app/data/portfolio.db ".backup /app/data/backup.db" && tar czf /app/data/backup.tgz -C /app/data backup.db uploads'` then copy out with `docker cp`. (Or stop the container and archive the volume.)
 - **Migrating existing local data:** copy `data/portfolio.db` and `data/uploads/` into the production volume before the first start, or leave the volume empty and let the entrypoint seed the production content above.

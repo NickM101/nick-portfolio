@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Environments and deployment
 
-- There are only two environments: local development (`pnpm dev`, `.env.local`, `./data/`) and production (`app-prod` in `docker-compose.yml`, `.env.production`, `portfolio-prod-data` volume, Caddy for HTTPS).
+- There are only two environments: local development (`pnpm dev`, `.env.local`, `./data/`) and production (`app-prod` in `docker-compose.yml`, `.env.production` or Coolify environment variables, `portfolio-prod-data` volume, Coolify's proxy for HTTPS).
 - There is no staging environment. Do not add staging services, domains, volumes, env files or docs.
 - Keep dev and production data strictly separate; never point local runs at the production database or uploads.
 

@@ -8,7 +8,8 @@ services:
         NEXT_PUBLIC_ALLOW_INDEXING: "true"
     image: nick-portfolio:production
     env_file:
-      - .env.production
+      - path: .env.production
+        required: false
     environment:
       NODE_ENV: production
       DATABASE_PATH: /app/data/portfolio.db
@@ -25,23 +26,5 @@ services:
       retries: 3
       start_period: 30s
 
-  caddy:
-    build:
-      context: .
-      dockerfile: Dockerfile.caddy
-    image: nick-portfolio:caddy
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - app-prod
-    restart: unless-stopped
-
 volumes:
   portfolio-prod-data:
-  caddy-data:
-  caddy-config:

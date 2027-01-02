@@ -1,8 +1,0 @@
-www.nickmunene.dev {
-	redir https://nickmunene.dev{uri} permanent
-}
-
-nickmunene.dev {
-	encode zstd gzip
-	reverse_proxy app-prod:3000
-}

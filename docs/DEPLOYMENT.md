@@ -1,6 +1,6 @@
 # Deployment
 
-The project has two environments: local development (`pnpm dev`) and production. The repo ships a multi-stage `Dockerfile` (Node 24) and a single `docker-compose.yml` that runs production and Caddy (automatic HTTPS):
+The project has two environments: local development (`pnpm dev`) and production. The repo ships a multi-stage `Dockerfile` (Node 24), a `Dockerfile.caddy` that bakes in the `Caddyfile` (so platforms like Coolify do not need a host bind mount), and a single `docker-compose.yml` that runs production and Caddy (automatic HTTPS):
 
 | Host | Service | Build-time site URL | Volume |
 | --- | --- | --- | --- |
